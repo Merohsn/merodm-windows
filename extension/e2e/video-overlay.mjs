@@ -67,7 +67,7 @@ try {
   const feed = `${site.origin}/feed`;
   await page.goto(feed);
   await show(page, '#first');
-  await overlay(page).getByRole('button', { name: 'Hide Prism for this video' }).press('Enter');
+  await overlay(page).getByRole('button', { name: 'Hide MeroDM for this video' }).press('Enter');
   await overlay(page).waitFor({ state: 'hidden' });
   // Hidden, the button leaves the page (#369).
   await page.waitForFunction(() => !document.querySelector('[data-prism-video-button]'));
@@ -145,7 +145,7 @@ try {
   const bounds = await menu(page).boundingBox();
   assert.ok(bounds.x >= 7 && bounds.x + bounds.width <= 253 && bounds.y >= 7);
   assert.ok(bounds.y + bounds.height <= (await overlay(page).boundingBox()).y);
-  await overlay(page).getByRole('button', { name: 'Hide Prism for this video' }).click();
+  await overlay(page).getByRole('button', { name: 'Hide MeroDM for this video' }).click();
   await overlay(page).waitFor({ state: 'hidden' });
   await page.mouse.move(90, 242);
   await frames(page);
@@ -162,18 +162,18 @@ try {
     await chrome.storage.local.set({ [key]: { ...state, settings: { ...state?.settings, videoSites: ['127.0.0.1'] } } });
     const native = globalThis.__prism.native;
     const request = native.request.bind(native);
-    globalThis.pendingPrismProbes = new Map();
+    globalThis.pendingMeroDMProbes = new Map();
     native.request = (msg, opts) => msg.type === 'probeVideo'
-      ? new Promise((resolve) => globalThis.pendingPrismProbes.set(new URL(msg.pageUrl).pathname, resolve))
+      ? new Promise((resolve) => globalThis.pendingMeroDMProbes.set(new URL(msg.pageUrl).pathname, resolve))
       : request(msg, opts);
   });
   const finishProbe = (path, title) => sw.evaluate(async ({ path, title }) => {
     const deadline = Date.now() + 5000;
-    while (!globalThis.pendingPrismProbes.has(path) && Date.now() < deadline) {
+    while (!globalThis.pendingMeroDMProbes.has(path) && Date.now() < deadline) {
       await new Promise((resolve) => setTimeout(resolve, 20));
     }
-    const finish = globalThis.pendingPrismProbes.get(path);
-    if (!finish) throw new Error(`Prism did not request ${path}`);
+    const finish = globalThis.pendingMeroDMProbes.get(path);
+    if (!finish) throw new Error(`MeroDM did not request ${path}`);
     finish({ title, formats: [{ id: '720p', label: title, kind: 'video' }] });
   }, { path, title });
 
@@ -182,7 +182,7 @@ try {
   await show(page, '#first');
   await overlay(page).getByRole('button', { name: 'Download' }).click();
   await menu(page).getByText('Finding qualities…').waitFor();
-  await overlay(page).getByRole('button', { name: 'Hide Prism for this video' }).click();
+  await overlay(page).getByRole('button', { name: 'Hide MeroDM for this video' }).click();
   await show(page, '#second');
   await overlay(page).getByRole('button', { name: 'Download' }).click();
   await finishProbe('/posts/second', 'Second post result');

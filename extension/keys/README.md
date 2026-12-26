@@ -4,7 +4,7 @@
 the unpacked/dev Chromium extension a stable ID**. Its public half (`public-key.txt`, base64
 SPKI DER) is embedded as `"key"` in the Chromium manifest by `build.mjs`.
 
-Resulting extension ID: **`mmcdeiglkbfbicdjboocmhehodogilfl`**
+Resulting extension ID: **`mdiacelabjbdghnmafmohfllbmjkblhp`**
 (= first 32 hex chars of SHA-256(public key DER), mapped `0-9a-f` → `a-p`).
 
 The native host allows exactly this origin by default

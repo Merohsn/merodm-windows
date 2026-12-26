@@ -1,7 +1,7 @@
 // End-to-end test: real Chromium (Playwright's build) + unpacked extension +
-// real prism-native-host binary + mock app.
+// real merodm-native-host binary + mock app.
 //
-//   npm run build && cargo build -p prism-native-host --release && npm run e2e
+//   npm run build && cargo build -p merodm-native-host --release && npm run e2e
 //
 // Env: PRISM_E2E_HEADED=1 to watch, PRISM_HOST_EXE=<path> to use another host binary,
 //      PRISM_E2E_BROWSERS=chromium[,chrome] registry keys to register (Windows).
@@ -20,10 +20,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 const shots = join(here, 'artifacts');
 const extDir = resolve(here, '..', 'build', 'chromium');
 const repo = resolve(here, '..', '..');
-const EXPECTED_ID = 'mmcdeiglkbfbicdjboocmhehodogilfl';
+const EXPECTED_ID = 'mdiacelabjbdghnmafmohfllbmjkblhp';
 const hostExe =
   process.env.PRISM_HOST_EXE ??
-  [join(repo, 'target', 'release', 'prism-native-host.exe'), join(repo, 'target', 'release', 'prism-native-host'), join(repo, 'target', 'debug', 'prism-native-host.exe'), join(repo, 'target', 'debug', 'prism-native-host')].find(existsSync);
+  [join(repo, 'target', 'release', 'merodm-native-host.exe'), join(repo, 'target', 'release', 'merodm-native-host'), join(repo, 'target', 'debug', 'merodm-native-host.exe'), join(repo, 'target', 'debug', 'merodm-native-host')].find(existsSync);
 const headed = process.env.PRISM_E2E_HEADED === '1';
 // Optional: a specific Chromium/Chrome-for-Testing executable (branded Chrome/Edge can't side-load extensions).
 const chromePath = process.env.PRISM_E2E_CHROME_PATH;
@@ -31,7 +31,7 @@ const chromePath = process.env.PRISM_E2E_CHROME_PATH;
 const browsers = process.env.PRISM_E2E_BROWSERS ?? 'chromium';
 
 if (!existsSync(join(extDir, 'manifest.json'))) throw new Error('build the extension first: npm run build');
-if (!hostExe) throw new Error('build the host first: cargo build -p prism-native-host --release');
+if (!hostExe) throw new Error('build the host first: cargo build -p merodm-native-host --release');
 
 const results = [];
 const step = async (name, fn) => {
@@ -65,7 +65,7 @@ async function until(fn, timeoutMs = 5000, what = 'condition') {
 }
 
 // ---- registry backup/restore (Windows) -----------------------------------------
-const REG_KEYS = { chromium: 'HKCU\\Software\\Chromium\\NativeMessagingHosts\\dev.prism.host', chrome: 'HKCU\\Software\\Google\\Chrome\\NativeMessagingHosts\\dev.prism.host' };
+const REG_KEYS = { chromium: 'HKCU\\Software\\Chromium\\NativeMessagingHosts\\com.mero.merodm.host', chrome: 'HKCU\\Software\\Google\\Chrome\\NativeMessagingHosts\\com.mero.merodm.host' };
 function regRead(key) {
   try {
     const out = execFileSync('reg', ['query', key, '/ve'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
@@ -106,7 +106,7 @@ let context;
 let mock;
 let site;
 
-console.log(`Prism e2e\n  extension: ${extDir}\n  host:      ${hostExe}\n  temp:      ${tmp}`);
+console.log(`MeroDM e2e\n  extension: ${extDir}\n  host:      ${hostExe}\n  temp:      ${tmp}`);
 try {
   mock = await startMockApp(dataDir);
   site = await startSite();
@@ -215,7 +215,7 @@ try {
   });
 
   await step('(1c) a download another site starts gets no SameSite=Strict cookie; one the site starts keeps it', async () => {
-    // GHSA-v77r-x9qx-wgpx: Prism must not add the Strict cookies the browser withheld from a cross-site request.
+    // GHSA-v77r-x9qx-wgpx: MeroDM must not add the Strict cookies the browser withheld from a cross-site request.
     const u = new URL(site.origin);
     await context.addCookies([{ name: 'strictsess', value: 's1', domain: u.hostname, path: '/', sameSite: 'Strict', httpOnly: true }]);
     const evil = await context.newPage();
@@ -234,7 +234,7 @@ try {
     const noref = (await mock.waitFor((m) => m.type === 'download' && m.url.includes('from=noref'), 4000, { since })).msg;
     assert.ok(!/(^|; )strictsess=/.test(noref.cookies), `Strict cookie added without a referrer: ${noref.cookies}`);
     await evil.close();
-    // The site's own link: the browser sends the Strict cookie itself, and Prism keeps it.
+    // The site's own link: the browser sends the Strict cookie itself, and MeroDM keeps it.
     await page.goto(`${site.origin}/`);
     since = Date.now();
     await page.click('#zip');
@@ -442,7 +442,7 @@ try {
     return `menu: ${labels.join(' | ')}`;
   });
 
-  // LinkedIn locks accounts whose session is used elsewhere (ACCOUNT_LOCK_SITES, 1.2.14): Prism never
+  // LinkedIn locks accounts whose session is used elsewhere (ACCOUNT_LOCK_SITES, 1.2.14): MeroDM never
   // reads its pages ahead (no probeVideo), the menu lists the hovered video's own sources and the
   // pick sends that file. Which post a card belongs to is covered by the linkedin* unit tests.
   const pickOnLinkedIn = async (p, since) => {
@@ -565,7 +565,7 @@ try {
     }
   });
 
-  await step('(2d) context menu "Download with Prism" on a blob: video opens the page menu (or the app)', async () => {
+  await step('(2d) context menu "Download with MeroDM" on a blob: video opens the page menu (or the app)', async () => {
     const bp = await context.newPage();
     try {
       await bp.goto(`${site.origin}/blob.html`);
@@ -682,7 +682,7 @@ try {
       let since = Date.now();
       await row.locator('[data-act="media"]').click();
       const { msg } = await mock.waitFor((m) => JSON.stringify(m).includes('post-360p.mp4'), 3000, { since });
-      // After the "Sent to Prism" note has gone.
+      // After the "Sent to MeroDM" note has gone.
       await popup.locator('.toast.show').waitFor({ state: 'detached', timeout: 4000 }).catch(() => {});
       await until(async () => !(await popup.locator('.toast.show').count()), 4000, 'the toast to go');
       await popupShot(popup, join(shots, 'popup-streams.png'));

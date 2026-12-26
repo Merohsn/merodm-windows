@@ -5,7 +5,7 @@ export function isHandoffUrl(url: string | undefined): boolean {
   return !!url && /^(https?|ftp):\/\//i.test(url);
 }
 
-/** A magnet link: never a browser download, but "Download with Prism" hands it over (#197). */
+/** A magnet link: never a browser download, but "Download with MeroDM" hands it over (#197). */
 export function isMagnetUrl(url: string | undefined): boolean {
   return !!url && /^magnet:\?/i.test(url);
 }
@@ -94,9 +94,9 @@ export function isExcluded(urls: Array<string | undefined>, patterns: string[]):
 }
 
 /**
- * Sites that lock the account when its session is used by another client (yt-dlp, Prism's own
+ * Sites that lock the account when its session is used by another client (yt-dlp, MeroDM's own
  * downloader) at the same moment as in the browser: Instagram and JioHotstar did, for "suspicious
- * activity". Prism never sends their cookies and never reads their manifests ahead of a download
+ * activity". MeroDM never sends their cookies and never reads their manifests ahead of a download
  * (`probeStream`). yt-dlp still reads their pages, without the session, as *Add URL* does: the
  * pieces the page loads are video and sound apart and don't play on their own (#240).
  */

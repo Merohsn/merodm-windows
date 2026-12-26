@@ -106,8 +106,8 @@ pub(crate) fn error_chain(e: &dyn std::error::Error) -> String {
     s
 }
 
-/// Prism's own name, for servers that refuse a browser's.
-const OWN_NAME: &str = concat!("Prism/", env!("CARGO_PKG_VERSION"));
+/// MeroDM's own name, for servers that refuse a browser's.
+const OWN_NAME: &str = concat!("MeroDM/", env!("CARGO_PKG_VERSION"));
 
 fn map_send_error(e: reqwest::Error) -> FetchError {
     if e.is_timeout() {

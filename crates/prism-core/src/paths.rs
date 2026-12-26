@@ -1,6 +1,6 @@
-//! Well-known locations of Prism's per-user data.
+//! Well-known locations of MeroDM's per-user data.
 //!
-//! The layout must stay in sync with `prism-native-host`, which reads `ipc.json`
+//! The layout must stay in sync with `merodm-native-host`, which reads `ipc.json`
 //! from the same directory to find the running app.
 
 use std::path::PathBuf;
@@ -10,9 +10,9 @@ pub const DATA_DIR_ENV: &str = "PRISM_DATA_DIR";
 
 /// Per-user application data directory.
 ///
-/// * Windows: `%APPDATA%\Prism`
+/// * Windows: `%APPDATA%\MeroDM`
 /// * Linux:   `$XDG_DATA_HOME/prism` (default `~/.local/share/prism`)
-/// * macOS:   `~/Library/Application Support/Prism`
+/// * macOS:   `~/Library/Application Support/MeroDM`
 ///
 /// A `portable.txt` file next to the executable switches to `<exe dir>/data`.
 pub fn data_dir() -> PathBuf {
@@ -26,7 +26,7 @@ pub fn data_dir() -> PathBuf {
     if cfg!(target_os = "linux") {
         base.join("prism")
     } else {
-        base.join("Prism")
+        base.join("MeroDM")
     }
 }
 
@@ -37,7 +37,7 @@ fn portable_dir() -> Option<PathBuf> {
 }
 
 pub fn database_path() -> PathBuf {
-    data_dir().join("prism.db")
+    data_dir().join("merodm.db")
 }
 
 pub fn ipc_file() -> PathBuf {
@@ -53,7 +53,7 @@ pub fn tools_dir() -> PathBuf {
     data_dir().join("tools")
 }
 
-/// Default folder for finished downloads (`~/Downloads/Prism` style is avoided:
+/// Default folder for finished downloads (`~/Downloads/MeroDM` style is avoided:
 /// IDM users expect category sub-folders directly under Downloads).
 pub fn default_download_dir() -> PathBuf {
     dirs::download_dir()

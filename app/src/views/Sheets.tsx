@@ -2,7 +2,6 @@ import { Modal } from "../components/Modal";
 import { Icon } from "../design/icons";
 import { t } from "../lib/i18n";
 import { useUi } from "../lib/ui";
-import { AnnouncementSheet } from "./sheets/AnnouncementSheet";
 import { GrabberSheet } from "./sheets/GrabberSheet";
 import { GuideSheet } from "./sheets/GuideSheet";
 import { SchedulerSheet } from "./sheets/SchedulerSheet";
@@ -29,7 +28,6 @@ export function Sheets() {
         {sheet?.kind === "whatsnew" && <WhatsNewSheet />}
       </Modal>
       {sheet?.kind === "guide" && <GuideSheet onClose={close} />}
-      {sheet?.kind === "announcement" && <AnnouncementSheet key={sheet.announcement.id} announcement={sheet.announcement} onClose={close} />}
     </>
   );
 }

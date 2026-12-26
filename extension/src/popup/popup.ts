@@ -50,7 +50,7 @@ function alertCard(c: ConnectionInfo): string {
     <span class="ic">${icons.alert(18)}</span><b>${title}</b>
     <p>${hint}${c.error ? `<br><span class="small">${esc(t('details', c.error))}</span>` : ''}</p>
     <div class="actions">
-      ${missing ? '' : `<button class="btn primary" data-act="launch">${icons.external(14)}${t('startPrism')}</button>`}
+      ${missing ? '' : `<button class="btn primary" data-act="launch">${icons.external(14)}${t('startMeroDM')}</button>`}
       <button class="btn" data-act="retry">${icons.refresh(14)}${t('retry')}</button>
     </div>
   </section>`;
@@ -105,13 +105,13 @@ function render(): void {
   app.innerHTML = `
     <header class="top">
       <span class="tile">${prismMark(24)}</span>
-      <div class="brand"><b>Prism</b><span class="muted">${t('downloadManager')}</span></div>
+      <div class="brand"><b>MeroDM</b><span class="muted">${t('downloadManager')}</span></div>
       ${chip(connection)}
     </header>
     ${alertCard(connection)}
     <section class="row glass">
       <div class="tx"><b>${t('captureDownloads')}</b><span>${
-        !st.settings.captureEnabled ? t('disabledInSettings') : st.paused ? t('capturePaused') : t('matchingOpenInPrism')
+        !st.settings.captureEnabled ? t('disabledInSettings') : st.paused ? t('capturePaused') : t('matchingOpenInMeroDM')
       }</span></div>
       <label class="switch" title="${t('pauseCapture')}"><input type="checkbox" id="capture" ${capturing ? 'checked' : ''} ${
         st.settings.captureEnabled ? '' : 'disabled'
@@ -124,7 +124,7 @@ function render(): void {
       <button class="btn" data-act="collect" data-mode="videos">${icons.film(18)}${t('allVideos')}</button>
     </section>
     <footer class="foot">
-      <button class="btn ghost" data-act="open">${prismMark(16)}${t('openPrism')}</button>
+      <button class="btn ghost" data-act="open">${prismMark(16)}${t('openMeroDM')}</button>
       <span class="spacer"></span>
       <button class="btn ghost icon" data-act="options" title="${t('options')}" aria-label="${t('options')}">${icons.gear(16)}</button>
     </footer>`;
@@ -181,7 +181,7 @@ async function act(el: HTMLElement): Promise<void> {
     switch (a) {
       case 'media':
         r = await sendInternal<ActionResult>({ kind: 'downloadMedia', tabId, key: el.dataset.key! });
-        if (r?.ok) toast(t('sentToPrism'));
+        if (r?.ok) toast(t('sentToMeroDM'));
         break;
       case 'clear':
         r = await sendInternal<ActionResult>({ kind: 'clearMedia', tabId });

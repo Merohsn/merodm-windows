@@ -1,13 +1,13 @@
-// Drive the REAL Prism desktop app through the WebView2 DevTools protocol.
+// Drive the REAL MeroDM desktop app through the WebView2 DevTools protocol.
 //
-// Prism is launched with WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port,
-// then Playwright attaches over CDP. Every Prism window (main, capture dialog, details…)
+// MeroDM is launched with WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port,
+// then Playwright attaches over CDP. Every MeroDM window (main, capture dialog, details…)
 // is a page in the same WebView2 browser, so the test can click through real flows and
 // take screenshots of the actual app. Windows only (WebView2).
 //
 //   node scripts/app-cdp.mjs <command> [args]
 //     launch <prism.exe> <dataDir> [port]   start the app (background) with remote debugging
-//     pages [port]                          list open Prism windows
+//     pages [port]                          list open MeroDM windows
 //     shot <urlPart> <file> [port]          screenshot a window
 //     eval <urlPart> <js> [port]            run JS in a window, print the JSON result
 //     click <urlPart> <text> [port]         click the first visible element with this text / aria-label

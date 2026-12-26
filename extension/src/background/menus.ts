@@ -12,11 +12,11 @@ type Ctx = chrome.contextMenus.ContextType;
 
 /** In the app's language, so read when the menus are made (not when the file loads). */
 const items = (): Array<{ id: string; title: string; contexts: Ctx[] }> => [
-  { id: 'prism-link', title: t('downloadWithPrism'), contexts: ['link', 'image', 'video', 'audio'] as Ctx[] },
-  { id: 'prism-selection', title: t('downloadSelectionWithPrism'), contexts: ['selection'] as Ctx[] },
-  { id: 'prism-all-links', title: t('downloadAllLinksWithPrism'), contexts: ['page', 'selection'] as Ctx[] },
-  { id: 'prism-all-images', title: t('downloadAllImagesWithPrism'), contexts: ['page', 'image'] as Ctx[] },
-  { id: 'prism-all-videos', title: t('downloadAllVideosWithPrism'), contexts: ['page', 'video', 'audio'] as Ctx[] },
+  { id: 'prism-link', title: t('downloadWithMeroDM'), contexts: ['link', 'image', 'video', 'audio'] as Ctx[] },
+  { id: 'prism-selection', title: t('downloadSelectionWithMeroDM'), contexts: ['selection'] as Ctx[] },
+  { id: 'prism-all-links', title: t('downloadAllLinksWithMeroDM'), contexts: ['page', 'selection'] as Ctx[] },
+  { id: 'prism-all-images', title: t('downloadAllImagesWithMeroDM'), contexts: ['page', 'image'] as Ctx[] },
+  { id: 'prism-all-videos', title: t('downloadAllVideosWithMeroDM'), contexts: ['page', 'video', 'audio'] as Ctx[] },
 ];
 
 export async function createMenus(): Promise<void> {
@@ -49,8 +49,8 @@ export async function sendSingleLink(url: string, referrer: string | undefined, 
 }
 
 /**
- * "Download with Prism" on a video/audio element that plays a `blob:` (MSE) stream, which has
- * no URL to hand over: open the page's Prism video menu for that element (it knows the post on
+ * "Download with MeroDM" on a video/audio element that plays a `blob:` (MSE) stream, which has
+ * no URL to hand over: open the page's MeroDM video menu for that element (it knows the post on
  * a feed and the streams it loaded); without the in-page button, let the app read the page.
  */
 async function downloadElementVideo(info: chrome.contextMenus.OnClickData, tab: chrome.tabs.Tab | undefined): Promise<void> {

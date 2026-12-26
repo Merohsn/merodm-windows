@@ -211,7 +211,7 @@ pub(crate) struct HttpCtx {
     /// Set for a new download that may start over in one piece: then a server that keeps
     /// ignoring ranges ends it with `RangeNotSupported` instead of being retried forever.
     pub may_restart_in_one_piece: AtomicBool,
-    /// Requests go out under Prism's own name instead of a browser's: the server hung up on that
+    /// Requests go out under MeroDM's own name instead of a browser's: the server hung up on that
     /// one (see `HttpFetcher::send_raw`).
     pub own_name: AtomicBool,
 }

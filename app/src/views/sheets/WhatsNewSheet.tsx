@@ -23,7 +23,7 @@ type Change = {
 };
 
 /**
- * What this version brings (shown once after an update, and from About Prism), then what the
+ * What this version brings (shown once after an update, and from About MeroDM), then what the
  * version before brought, for people updating from older ones. Titles and bodies are translated
  * where they're shown; `since` is the version that brought it; `credit` is the contributor's handle.
  */
@@ -86,15 +86,15 @@ const CHANGES: Change[] = [
   {
     since: "1.4.3",
     icon: "send",
-    title: tk("A sign when Prism Send is done"),
-    body: tk("Prism plays a sound when a transfer ends, and shows a notification when its window isn't in front."),
+    title: tk("A sign when MeroDM Send is done"),
+    body: tk("MeroDM plays a sound when a transfer ends, and shows a notification when its window isn't in front."),
     action: "send",
   },
   {
     since: "1.4.3",
     icon: "globe",
     title: tk("Two new languages"),
-    body: tk("Prism speaks Polish and Traditional Chinese."),
+    body: tk("MeroDM speaks Polish and Traditional Chinese."),
     action: "language",
     credit: "jason7773",
   },
@@ -109,7 +109,7 @@ const CHANGES: Change[] = [
     since: "1.4.2",
     icon: "shield",
     title: tk("Finished files stay safe"),
-    body: tk("A download could fail at 100% when another one had the same file name. Prism now keeps them apart."),
+    body: tk("A download could fail at 100% when another one had the same file name. MeroDM now keeps them apart."),
   },
   {
     since: "1.4.2",
@@ -122,13 +122,13 @@ const CHANGES: Change[] = [
     since: "1.4.2",
     icon: "batch",
     title: tk("Sizes in lists of links"),
-    body: tk("Prism asks how big each file is before you download, and the taskbar shows a download's progress."),
+    body: tk("MeroDM asks how big each file is before you download, and the taskbar shows a download's progress."),
   },
   {
     since: "1.4.2",
     icon: "sound",
     title: tk("A sound for new downloads"),
-    body: tk("Turn it on in Settings › Notifications & sounds. Sounds now also play while Prism is in the tray."),
+    body: tk("Turn it on in Settings › Notifications & sounds. Sounds now also play while MeroDM is in the tray."),
     action: "sounds",
   },
   // 1.4.1
@@ -148,21 +148,21 @@ const CHANGES: Change[] = [
   {
     since: "1.4.1",
     icon: "check",
-    title: tk("Nothing lost when Prism closes"),
-    body: tk("Running downloads are saved also when you log out, shut down or the system closes Prism."),
+    title: tk("Nothing lost when MeroDM closes"),
+    body: tk("Running downloads are saved also when you log out, shut down or the system closes MeroDM."),
   },
   {
     since: "1.4.1",
     icon: "star",
-    title: tk("Prism on Discord"),
-    body: tk("Questions, ideas and news. The link is below About Prism in Settings."),
+    title: tk("MeroDM on Discord"),
+    body: tk("Questions, ideas and news. The link is below About MeroDM in Settings."),
   },
   // 1.4.0
   {
     since: "1.4.0",
     icon: "send",
-    title: tk("Prism Send (beta)"),
-    body: tk("Send files, folders and text to phones and computers on the same Wi-Fi, straight from your downloads. Send faster with Prism."),
+    title: tk("MeroDM Send (beta)"),
+    body: tk("Send files, folders and text to phones and computers on the same Wi-Fi, straight from your downloads. Send faster with MeroDM."),
     action: "send",
   },
   {
@@ -183,7 +183,7 @@ const CHANGES: Change[] = [
     since: "1.4.0",
     icon: "puzzle",
     title: tk("Browser extension 1.4.0"),
-    body: tk("Magnet links, hold a key to send a download to Prism, a video button you can move, Kick and Douyin, and no double downloads in Firefox."),
+    body: tk("Magnet links, hold a key to send a download to MeroDM, a video button you can move, Kick and Douyin, and no double downloads in Firefox."),
     credit: "limburatorul, EbiDevSharp, JlassiRafet, tousifnehal",
   },
 ];
@@ -202,8 +202,8 @@ function shown(): Change[] {
 const RELEASES_URL = `${REPO_URL}/releases`;
 
 /**
- * "What's new" after an update: the browser extension from the Chrome Web Store first (one
- * click, updates itself; replaces one added by hand), then what else changed.
+ * "What's new" after an update: the browser extension MeroDM ships first, then what else
+ * changed.
  */
 export function WhatsNewSheet() {
   const version = useApp((s) => s.version);
@@ -214,7 +214,7 @@ export function WhatsNewSheet() {
       <header className="whatsnew__head">
         <BrandTile size={52} />
         <div>
-          <h2>{t("Prism {version} is here", { version })}</h2>
+          <h2>{t("MeroDM {version} is here", { version })}</h2>
           <p className="text-secondary">{t("Sleep at the end, TS and MKV as MP4, torrents without a folder and a tidier list.")}</p>
         </div>
       </header>
@@ -223,9 +223,9 @@ export function WhatsNewSheet() {
         <div className="whatsnew__storehead">
           <Icon name="puzzle" size={18} className="text-accent" />
           <div>
-            <b>{t("Add Prism to your browser in one click")}</b>
+            <b>{t("Add MeroDM to your browser")}</b>
             <div className="t-small text-secondary">
-              {t("From the Chrome Web Store, for Chrome, Edge, Brave, Opera, Vivaldi and Helium. It updates by itself, so there's nothing to reload after a Prism update.")}
+              {t("MeroDM ships the extension in its own folder. Load it once, and downloads from your browser open in MeroDM.")}
             </div>
           </div>
         </div>
@@ -235,7 +235,7 @@ export function WhatsNewSheet() {
               <Icon name="check" size={16} strokeWidth={2.4} />
             </span>
             <div>
-              <b>{t("You're all set.")}</b> {t("Your browser runs Prism from the Chrome Web Store.")}
+              <b>{t("You're all set.")}</b> {t("Your browser runs the MeroDM extension.")}
             </div>
           </div>
         ) : (
@@ -253,7 +253,7 @@ export function WhatsNewSheet() {
       <p className="whatsnew__star t-small text-secondary">
         <Icon name="star" size={14} className="text-accent" />
         <span>
-          {t("Enjoying Prism? A star on GitHub helps more people find it.")}{" "}
+          {t("Enjoying MeroDM? A star on GitHub helps more people find it.")}{" "}
           <button type="button" className="linkbtn" onClick={() => void openUrl(REPO_URL)}>
             {t("Star on GitHub")}
           </button>
@@ -336,7 +336,7 @@ function ChangeList({ changes }: { changes: Change[] }) {
 }
 
 /**
- * Opens "What's new" once after Prism was updated, when the main window is on screen (not while
+ * Opens "What's new" once after MeroDM was updated, when the main window is on screen (not while
  * it starts hidden in the tray). A fresh install shows the onboarding instead and only records
  * the version.
  */

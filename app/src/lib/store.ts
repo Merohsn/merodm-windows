@@ -49,7 +49,7 @@ export interface AppState {
   search: string;
   sort: { key: SortKey; dir: 1 | -1 };
   postAction: { action: string; deadline: number } | null;
-  /** What happens once every download is done (#467), for this run of Prism. */
+  /** What happens once every download is done (#467), for this run of MeroDM. */
   whenDone: PostAction["type"];
   /** Finished downloads whose file is gone from its folder (#225), checked by `refreshMissing`. */
   missing: Record<string, true>;
@@ -218,7 +218,7 @@ export function handleEvent(e: CoreEvent) {
       break;
     case "playSound":
       // The main window plays it, once: every open window did, at the same moment. Without a
-      // main window (Prism in the tray), and on Linux always, the app does (sound.rs).
+      // main window (MeroDM in the tray), and on Linux always, the app does (sound.rs).
       if (!NATIVE_SOUNDS && parseRoute(location.hash).name === "main") playSound(e.payload.kind);
       break;
     case "postActionPending":
@@ -260,7 +260,7 @@ export function applyAppearance(s: Settings) {
   root.dataset.accent = custom ? "custom" : a.accent || "prism";
   setCustomAccent(root, custom, theme === "light" ? "light" : "dark");
   root.dataset.density = a.density;
-  // A font from the settings goes first; Prism's own ones fill in what it lacks (#475).
+  // A font from the settings goes first; MeroDM's own ones fill in what it lacks (#475).
   const font = (a.uiFont ?? "").replace(/["\\;{}\n]/g, "").trim();
   if (font) root.style.setProperty("--font-sans", `"${font}", var(--font-prism)`);
   else root.style.removeProperty("--font-sans");
@@ -283,7 +283,7 @@ export function applyAppearance(s: Settings) {
   applyZoom(uiZoom(s));
 }
 
-/** Motion is reduced: by the setting, by the system's when Prism follows it, or by lightweight mode. */
+/** Motion is reduced: by the setting, by the system's when MeroDM follows it, or by lightweight mode. */
 export function motionReduced(a: Settings["appearance"]): boolean {
   if (a.lightweight || a.motion === "reduced") return true;
   return a.motion === "system" && typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -335,7 +335,7 @@ export function playSound(kind: string, completeSound?: string) {
   const custom = customSoundFile(s.sounds, kind, complete);
   if (!custom) return builtIn();
   // A file of one's own (#67): read through the app (the window can't open local files), and
-  // Prism's sound when it can't be read or played.
+  // MeroDM's sound when it can't be read or played.
   const src = (customCache[custom] ??= api.readSoundFile(custom).then((b) => URL.createObjectURL(new Blob([b]))));
   src.then(
     (url) => {

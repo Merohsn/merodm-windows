@@ -196,7 +196,7 @@ export class VideoButton {
   private observer: MutationObserver | null = null;
   private cache = new Map<string, { at: number; res: Promise<VideoOptionsResult | undefined> }>();
   private scanQueued = false;
-  /** The video under the last right-click (for the context menu's "Download with Prism"). */
+  /** The video under the last right-click (for the context menu's "Download with MeroDM"). */
   private contextVideo: { v: HTMLVideoElement; at: number } | null = null;
   /** "Let me move the video button" (#366, off by default). */
   private movable = false;
@@ -213,7 +213,7 @@ export class VideoButton {
     this.videoSites = sites;
   }
 
-  /** The "Download" pill, or a small round Prism button that covers less of the video (#215). */
+  /** The "Download" pill, or a small round MeroDM button that covers less of the video (#215). */
   setStyle(style: VideoButtonStyle): void {
     this.compact = style === 'compact';
     this.wrap?.classList.toggle('compact', this.compact);
@@ -251,8 +251,8 @@ export class VideoButton {
     if (label) label.textContent = t('download');
     const dismiss = this.wrap.querySelector<HTMLButtonElement>('.dismiss');
     if (dismiss) {
-      dismiss.setAttribute('aria-label', t('hidePrismForVideo'));
-      dismiss.title = t('hidePrismUntilReload');
+      dismiss.setAttribute('aria-label', t('hideMeroDMForVideo'));
+      dismiss.title = t('hideMeroDMUntilReload');
     }
     const grip = this.wrap.querySelector<HTMLElement>('.grip');
     if (grip) grip.title = t('dragToMove');
@@ -385,7 +385,7 @@ export class VideoButton {
         <button class="pill glass" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="${t('downloadThisVideo')}" title="${t('downloadThisVideo')}">
           ${prismMark(18)}<span class="label">${t('download')}</span><span class="chev">${icons.chevronDown(14)}</span>
         </button>
-        <button class="dismiss glass" type="button" aria-label="${t('hidePrismForVideo')}" title="${t('hidePrismUntilReload')}">
+        <button class="dismiss glass" type="button" aria-label="${t('hideMeroDMForVideo')}" title="${t('hideMeroDMUntilReload')}">
           ${icons.close(16)}
         </button>
       </div>
@@ -440,7 +440,7 @@ export class VideoButton {
   /**
    * The button is in the page only while it shows (#369): Chromium can keep a video in the GPU's
    * overlay (RTX Video Super Resolution and HDR need it) when what is drawn over it is plain, and
-   * a page with nothing of Prism's in it leaves no doubt.
+   * a page with nothing of MeroDM's in it leaves no doubt.
    */
   private attach(): void {
     clearTimeout(this.detachTimer);
@@ -685,7 +685,7 @@ export class VideoButton {
     this.contextVideo = v ? { v, at: Date.now() } : null;
   };
 
-  /** Opens the Prism menu over the right-clicked video; false when there is none (any more). */
+  /** Opens the MeroDM menu over the right-clicked video; false when there is none (any more). */
   openForContextMenu(): boolean {
     const c = this.contextVideo;
     this.contextVideo = null;
@@ -799,7 +799,7 @@ export class VideoButton {
   }
 
   private renderMenu(title: string, key: string, res: VideoOptionsResult | undefined): void {
-    const head = `<div class="head">${prismMark(16)}<span class="t">${esc(titleOf(res, title))}</span><span class="src">${res?.source === 'probe' ? 'Prism' : t('detected')}</span></div>`;
+    const head = `<div class="head">${prismMark(16)}<span class="t">${esc(titleOf(res, title))}</span><span class="src">${res?.source === 'probe' ? 'MeroDM' : t('detected')}</span></div>`;
     if (!res) {
       this.menu.innerHTML = `${head}<div class="note">${t('overlayRestarting')}</div>`;
       return;
@@ -857,12 +857,12 @@ export class VideoButton {
     if (!this.current || session !== this.menuSession || ctx.key !== this.context().key) return;
     if (r?.ok) {
       this.pill.classList.add('done');
-      label.textContent = t('sentToPrism');
+      label.textContent = t('sentToMeroDM');
       this.pill.querySelector('.chev')!.innerHTML = icons.check(14);
     } else {
       this.pill.classList.add('err');
       label.textContent = r?.error ? t('prismUnavailable') : t('failed');
-      this.pill.title = r?.error ?? t('couldNotReachPrism');
+      this.pill.title = r?.error ?? t('couldNotReachMeroDM');
     }
     setTimeout(() => {
       if (session === this.menuSession && ctx.key === this.context().key) this.resetPill();

@@ -1,6 +1,6 @@
-//! BitTorrent and magnet-link downloads for Prism, built on `librqbit`.
+//! BitTorrent and magnet-link downloads for MeroDM, built on `librqbit`.
 //!
-//! The session persists its state (with fast-resume) in a folder owned by Prism, so
+//! The session persists its state (with fast-resume) in a folder owned by MeroDM, so
 //! torrents survive restarts without re-hashing. Torrents are addressed by their
 //! info-hash (hex), which the app core stores with the download item.
 
@@ -16,13 +16,13 @@ use librqbit::{ListenerMode, ListenerOptions};
 use std::str::FromStr;
 use std::time::{Duration, Instant};
 
-/// How long a peer may say nothing before Prism hangs up. A seeder keeps most of its peers
+/// How long a peer may say nothing before MeroDM hangs up. A seeder keeps most of its peers
 /// choked and sends them only a keep-alive every two minutes (BEP 3); librqbit's 10 s default
 /// dropped every one of them, and called it again only after 10 s, then a minute, then six,
 /// so a torrent with few peers stopped after a minute or two until it was paused and resumed.
 const PEER_SILENCE: Duration = Duration::from_secs(150);
 
-/// The port Prism listens on for peers when it is free (librqbit's own default).
+/// The port MeroDM listens on for peers when it is free (librqbit's own default).
 const LISTEN_PORT: u16 = 4240;
 
 /// uTP (over UDP) next to TCP: many peers prefer it, and some speak nothing else; librqbit calls
@@ -225,7 +225,7 @@ impl TorrentEngine {
     /// `proxy` (`socks5://[user:password@]host:port`) carries the connections to peers and the
     /// HTTP trackers' requests (#363). A session that won't start with it starts without.
     ///
-    /// `port`: where peers call, for a port opened in the router or by a VPN; 0 = Prism's own.
+    /// `port`: where peers call, for a port opened in the router or by a VPN; 0 = MeroDM's own.
     pub async fn start(
         state_dir: &Path,
         default_output: PathBuf,
@@ -260,7 +260,7 @@ impl TorrentEngine {
             persistence: Some(SessionPersistenceConfig::Json {
                 folder: Some(state_dir.to_path_buf()),
             }),
-            client_name_and_version: Some(format!("Prism/{}", env!("CARGO_PKG_VERSION"))),
+            client_name_and_version: Some(format!("MeroDM/{}", env!("CARGO_PKG_VERSION"))),
             ..Default::default()
         };
         let listener = |port| ListenerOptions {
@@ -273,7 +273,7 @@ impl TorrentEngine {
         Self::listening(default_output, port, opts, listener).await
     }
 
-    /// A session that peers can call: without it, Prism reaches only the peers that accept
+    /// A session that peers can call: without it, MeroDM reaches only the peers that accept
     /// calls themselves, and the port it gives the trackers leads nowhere. It listens on
     /// `port`, else on a port the system picks (another program has it), else not
     /// at all, rather than not starting.
@@ -761,9 +761,9 @@ fn prepare_saved(state_dir: &Path, keep: &dyn Fn(&str) -> bool) {
     for (id, _) in &gone {
         torrents.remove(id);
     }
-    // Saved as running when Prism stopped without pausing them (killed, or closed by an
+    // Saved as running when MeroDM stopped without pausing them (killed, or closed by an
     // installer), the session would start them itself: they downloaded unseen while their rows
-    // said paused, and resuming one failed with "torrent is already live". Prism decides what
+    // said paused, and resuming one failed with "torrent is already live". MeroDM decides what
     // runs: a download's job resumes its own torrent. (Pausing them once loaded doesn't hold:
     // librqbit drops a pause asked for while it checks the data.)
     let mut paused = 0;
@@ -884,7 +884,7 @@ pub fn content_path(output_folder: &Path, meta: &TorrentMeta) -> PathBuf {
     match meta.files.as_slice() {
         // The file's name as the session writes it (a `:` is fine on Linux and macOS). A name
         // that would leave the folder (a drive on Windows, a root, `..`) is never used as is:
-        // Prism deletes this path when the download is deleted with its files.
+        // MeroDM deletes this path when the download is deleted with its files.
         [single] if stays_inside(&single.path) => output_folder.join(&single.path),
         [single] => output_folder.join(folder_name(&single.path)),
         _ => output_folder.join(folder_name(&meta.name)),

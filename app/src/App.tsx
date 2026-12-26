@@ -125,7 +125,7 @@ export function App() {
     const on = () => setRoute(parseRoute(location.hash));
     window.addEventListener("hashchange", on);
     watchAsleep();
-    void attempt(useApp.getState().init(), t("Prism could not start")).then(applyPreviewParams);
+    void attempt(useApp.getState().init(), t("MeroDM could not start")).then(applyPreviewParams);
     return () => window.removeEventListener("hashchange", on);
   }, []);
 

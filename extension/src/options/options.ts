@@ -74,7 +74,7 @@ $('reset').addEventListener('click', () => {
 });
 
 $('sync').addEventListener('click', async () => {
-  setStatus(t('askingPrism'));
+  setStatus(t('askingMeroDM'));
   const r = await sendInternal<{ ok: boolean; state?: StoredState; error?: string }>({ kind: 'syncSettings' });
   if (r?.ok && r.state) {
     fill(r.state.settings, r.state);

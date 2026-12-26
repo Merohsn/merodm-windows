@@ -160,13 +160,13 @@ pub enum CoreEvent {
         title: String,
         body: String,
     },
-    /// A browser download Prism didn't take over: the site lets only a browser download it (a
+    /// A browser download MeroDM didn't take over: the site lets only a browser download it (a
     /// bot check, or a file the page makes in the browser), so the browser keeps downloading it.
     LeftToBrowser {
         host: String,
     },
     /// Show a torrent in the "Add torrent" window: a magnet link, or the path of a `.torrent`
-    /// file Prism fetched from a link (#20).
+    /// file MeroDM fetched from a link (#20).
     OpenTorrent {
         source: String,
     },

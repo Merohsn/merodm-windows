@@ -30,10 +30,11 @@ const forms = (entry: string | PluralEntry) => (typeof entry === "string" ? [ent
 describe("translations", () => {
   const keys = usedKeys();
 
-  it("covers the complete reference catalog in Greek", () => {
-    expect(Object.keys(CATALOGS.el).sort()).toEqual(Object.keys(CATALOGS.de).sort());
+  it("covers the complete reference catalog in Arabic", () => {
     for (const key of Object.keys(CATALOGS.en)) {
-      expect(Object.keys(CATALOGS.el[key]).sort(), key).toEqual(["one", "other"]);
+      const entry = CATALOGS.ar[key];
+      expect(entry, key).toBeDefined();
+      if (typeof entry === "object") expect(entry.one ?? entry.other, key).toBeTruthy();
     }
   });
 
@@ -77,111 +78,41 @@ describe("t()", () => {
   afterEach(() => setLanguage("en"));
 
   it("picks the setting, else the system language, else English", () => {
-    expect(resolveLanguage("de", ["cs-CZ"])).toBe("de");
-    expect(resolveLanguage("", ["ja-JP", "it-IT", "en"])).toBe("ja");
-    expect(resolveLanguage("ja", ["en-US"])).toBe("ja");
-    expect(resolveLanguage("", ["bn-BD"])).toBe("bn");
-    expect(resolveLanguage("", ["bn-IN"])).toBe("bn");
-    expect(resolveLanguage("", ["el-GR"])).toBe("el");
-    expect(resolveLanguage("", ["hy-AM"])).toBe("hy");
-    expect(resolveLanguage("", ["ko-KR", "hy"])).toBe("hy");
-    expect(resolveLanguage("", ["pl-PL", "en"])).toBe("pl");
-    expect(resolveLanguage("", ["ko-KR", "el-CY"])).toBe("el");
-    expect(resolveLanguage("EL_cy", ["en-US"])).toBe("el");
-    expect(resolveLanguage("", ["cs"])).toBe("cs");
-    expect(resolveLanguage("", ["vi-VN"])).toBe("vi");
-    expect(resolveLanguage("", ["vi"])).toBe("vi");
-    expect(resolveLanguage("", ["ru-RU"])).toBe("ru");
-    expect(resolveLanguage("", ["pt-BR"])).toBe("pt");
-    expect(resolveLanguage("", ["pt-PT"])).toBe("pt");
-    expect(resolveLanguage("", ["ko-KR"])).toBe("en");
-    expect(resolveLanguage("xx", ["cs"])).toBe("en");
-    // Simplified Chinese for a Simplified (or plain) Chinese system, Traditional has its own (zh-TW).
-    expect(resolveLanguage("", ["zh-CN"])).toBe("zh");
-    expect(resolveLanguage("", ["zh"])).toBe("zh");
-    expect(resolveLanguage("", ["zh-Hans-HK"])).toBe("zh");
-    expect(resolveLanguage("", ["zh-TW", "en"])).toBe("zh-TW");
-    expect(resolveLanguage("", ["zh-Hant-HK", "ja"])).toBe("zh-TW");
-    expect(resolveLanguage("", ["zh_HK"])).toBe("zh-TW");
-    expect(resolveLanguage("zh", ["zh-TW"])).toBe("zh");
+    expect(resolveLanguage("ar", ["en-US"])).toBe("ar");
+    expect(resolveLanguage("en", ["ar-EG"])).toBe("en");
+    expect(resolveLanguage("", ["ar-EG"])).toBe("ar");
+    expect(resolveLanguage("", ["ar"])).toBe("ar");
+    expect(resolveLanguage("", ["en-GB"])).toBe("en");
+    expect(resolveLanguage("", ["de-DE"])).toBe("en");
+    expect(resolveLanguage("xx", ["ar"])).toBe("en");
   });
 
   it("falls back to the English text and fills placeholders", () => {
-    setLanguage("cs");
+    setLanguage("ar");
     expect(t("A text nobody translated {x}", { x: 5 })).toBe("A text nobody translated 5");
   });
 
   it("chooses plural forms by language", () => {
     CATALOGS.en["{count} test files"] = { one: "{count} test file", other: "{count} test files" };
-    CATALOGS.cs["{count} test files"] = { one: "{count} soubor", few: "{count} soubory", other: "{count} souborů" };
+    CATALOGS.ar["{count} test files"] = { one: "{count} ملف", two: "{count} ملفان", few: "{count} ملفات", other: "{count} ملفًا" };
     try {
       expect(t("{count} test files", { count: 1 })).toBe("1 test file");
       expect(t("{count} test files", { count: 3 })).toBe("3 test files");
-      setLanguage("cs");
-      expect([1, 3, 5].map((count) => t("{count} test files", { count }))).toEqual(["1 soubor", "3 soubory", "5 souborů"]);
-      setLanguage("de");
-      expect(t("{count} test files", { count: 1 })).toBe("1 test file");
+      setLanguage("ar");
+      expect([1, 2, 5].map((count) => t("{count} test files", { count }))).toEqual(["1 ملف", "2 ملفان", "5 ملفات"]);
     } finally {
       delete CATALOGS.en["{count} test files"];
-      delete CATALOGS.cs["{count} test files"];
+      delete CATALOGS.ar["{count} test files"];
     }
   });
 
-  it("uses the Bangla counter with Western digits", () => {
-    setLanguage("bn");
-    expect(getLocale()).toBe("bn-u-nu-latn");
-    expect([0, 1, 2].map((count) => t("{count} files", { count }))).toEqual(["0টি ফাইল", "1টি ফাইল", "2টি ফাইল"]);
-  });
-
-  it("uses Armenian with one noun form after numbers", () => {
-    setLanguage("hy");
-    expect(getLocale()).toBe("hy");
-    expect([0, 1, 2, 5].map((count) => t("{count} files", { count }))).toEqual(["0 նիշք", "1 նիշք", "2 նիշք", "5 նիշք"]);
-  });
-
-  it("uses Russian plural forms", () => {
-    setLanguage("ru");
-    try {
-      // one / few / many: 1 файл, 2 файла, 5 файлов
-      expect([1, 2, 5].map((count) => t("{count} files", { count }))).toEqual(["1 файл", "2 файла", "5 файлов"]);
-    } finally {
-      setLanguage("en");
-    }
+  it("uses the Arabic counter with Western digits", () => {
+    setLanguage("ar");
+    expect(getLocale()).toBe("ar-u-nu-latn");
   });
 
   it("places every language on the setup guide's globe", () => {
     for (const { code } of LANGUAGES) expect(LANGUAGE_PLACES[code], code).toBeDefined();
-  });
-
-  it("uses Polish plural forms", () => {
-    setLanguage("pl");
-    try {
-      // one / few / many: 1 plik, 2 pliki, 5 plików, and 22 pliki but 12 plików
-      expect([0, 1, 2, 5, 12, 22].map((count) => t("{count} files", { count }))).toEqual(["0 plików", "1 plik", "2 pliki", "5 plików", "12 plików", "22 pliki"]);
-    } finally {
-      setLanguage("en");
-    }
-  });
-
-  it("uses Portuguese plural forms", () => {
-    setLanguage("pt");
-    try {
-      expect([1, 2].map((count) => t("{count} files", { count }))).toEqual(["1 arquivo", "2 arquivos"]);
-    } finally {
-      setLanguage("en");
-    }
-  });
-
-  it("uses Greek singular only for one and interpolates the count", () => {
-    setLanguage("el");
-    expect([0, 1, 2, 1.5].map((count) => t("{count} files", { count }))).toEqual([
-      "0 αρχεία", "1 αρχείο", "2 αρχεία", "1.5 αρχεία",
-    ]);
-  });
-
-  it("uses the same Japanese counter for every count", () => {
-    setLanguage("ja");
-    expect([0, 1, 2].map((count) => t("{count} files", { count }))).toEqual(["0 ファイル", "1 ファイル", "2 ファイル"]);
   });
 
   it("tr() puts React nodes into the text", () => {

@@ -4,8 +4,8 @@
 //!
 //! | OS | Path |
 //! |---|---|
-//! | Windows | `%APPDATA%\Prism` (e.g. `C:\Users\me\AppData\Roaming\Prism`) |
-//! | macOS | `~/Library/Application Support/Prism` |
+//! | Windows | `%APPDATA%\MeroDM` (e.g. `C:\Users\me\AppData\Roaming\MeroDM`) |
+//! | macOS | `~/Library/Application Support/MeroDM` |
 //! | Linux / other Unix | `$XDG_DATA_HOME/prism` if `XDG_DATA_HOME` is set and absolute, else `~/.local/share/prism` |
 //!
 //! The env var `PRISM_DATA_DIR` overrides all of the above (used by tests and
@@ -21,7 +21,7 @@
 //! * `native-messaging/` — host manifests written by [`crate::registration`] (Windows)
 //! * `app-path` — optional, written by the app: one absolute path of the app launcher
 //!   (e.g. `$APPIMAGE`); used by the host to auto-launch the app
-//! * `bin/prism-native-host` — copy of the host made by AppImage builds (stable path for manifests)
+//! * `bin/merodm-native-host` — copy of the host made by AppImage builds (stable path for manifests)
 
 use std::env;
 use std::ffi::OsString;
@@ -55,12 +55,12 @@ pub fn resolve_data_dir(
         return Some(PathBuf::from(dir));
     }
     match os {
-        "windows" => non_empty(appdata).map(|a| PathBuf::from(a).join("Prism")),
+        "windows" => non_empty(appdata).map(|a| PathBuf::from(a).join("MeroDM")),
         "macos" => non_empty(home).map(|h| {
             PathBuf::from(h)
                 .join("Library")
                 .join("Application Support")
-                .join("Prism")
+                .join("MeroDM")
         }),
         _ => {
             if let Some(x) = non_empty(xdg_data_home) {
@@ -85,7 +85,7 @@ pub fn portable_data_dir(exe: &Path) -> Option<PathBuf> {
     dir.join(PORTABLE_MARKER).exists().then(|| dir.join("data"))
 }
 
-/// The Prism app data dir for the current user (see module docs).
+/// The MeroDM app data dir for the current user (see module docs).
 pub fn data_dir() -> Option<PathBuf> {
     if let Some(dir) = non_empty(env::var_os(DATA_DIR_ENV)) {
         return Some(PathBuf::from(dir));
@@ -170,7 +170,7 @@ pub fn resolve_app_executable(
 /// Where the app executable is: `PRISM_APP_PATH` → `<data dir>/app-path` →
 /// next to `host_exe` (see [`resolve_app_executable`]).
 ///
-/// On macOS the host lives in `Prism.app/Contents/MacOS/` next to `prism`, so
+/// On macOS the host lives in `MeroDM.app/Contents/MacOS/` next to `prism`, so
 /// the same "sibling file" rule applies on every OS. On Linux AppImage installs
 /// the app copies the host to `<data dir>/bin/` and writes `app-path`.
 pub fn app_executable(host_exe: &Path) -> PathBuf {
@@ -198,7 +198,7 @@ mod tests {
         // app-path pointing at a missing target is ignored
         std::fs::write(
             dir.path().join(APP_PATH_FILE_NAME),
-            "/nonexistent/Prism.AppImage\n",
+            "/nonexistent/MeroDM.AppImage\n",
         )
         .unwrap();
         assert_eq!(
@@ -206,7 +206,7 @@ mod tests {
             sibling
         );
         // 2. app-path with an existing target (whitespace/BOM tolerated)
-        let launcher = dir.path().join("Prism.AppImage");
+        let launcher = dir.path().join("MeroDM.AppImage");
         std::fs::write(&launcher, b"").unwrap();
         std::fs::write(
             dir.path().join(APP_PATH_FILE_NAME),
@@ -246,7 +246,7 @@ mod tests {
         );
         assert_eq!(
             d,
-            Some(PathBuf::from("C:/Users/u/AppData/Roaming").join("Prism"))
+            Some(PathBuf::from("C:/Users/u/AppData/Roaming").join("MeroDM"))
         );
     }
 
@@ -266,7 +266,7 @@ mod tests {
         let d = resolve_data_dir("macos", None, None, os("/Users/u"), None);
         assert_eq!(
             d,
-            Some(PathBuf::from("/Users/u/Library/Application Support/Prism"))
+            Some(PathBuf::from("/Users/u/Library/Application Support/MeroDM"))
         );
     }
 

@@ -7,8 +7,8 @@
 //! never count as the browser extension.
 //!
 //! Before it sends anything, the host makes sure the server on that port is this app and not
-//! another program that took the port after Prism quit without removing `ipc.json`
-//! (GHSA-p4jr-mgjh-7vfr): `GET /v1/health` with an `X-Prism-Challenge` header is answered with
+//! another program that took the port after MeroDM quit without removing `ipc.json`
+//! (GHSA-p4jr-mgjh-7vfr): `GET /v1/health` with an `X-MeroDM-Challenge` header is answered with
 //! a `proof`, an HMAC of the challenge under the token, which only a holder of the token can
 //! compute. `challenge: true` in `ipc.json` tells the host to ask; without it (an older app)
 //! the host goes on as before.
@@ -44,7 +44,7 @@ pub struct IpcInfo {
     pub token: String,
     pub pid: u32,
     pub version: String,
-    /// `/v1/health` answers an `X-Prism-Challenge` with a `proof` (see the module docs).
+    /// `/v1/health` answers an `X-MeroDM-Challenge` with a `proof` (see the module docs).
     #[serde(default)]
     pub challenge: bool,
 }
@@ -195,7 +195,7 @@ async fn health(
     headers: HeaderMap,
 ) -> (StatusCode, Json<serde_json::Value>) {
     // Health is unauthenticated on purpose (the host polls it while launching the app),
-    // but only reveals that Prism runs; the version is shown to authenticated callers.
+    // but only reveals that MeroDM runs; the version is shown to authenticated callers.
     let authed = authorized(&state, &headers);
     let mut body = if authed {
         serde_json::json!({"ok": true, "app": "prism", "version": env!("CARGO_PKG_VERSION")})

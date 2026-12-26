@@ -32,7 +32,7 @@ async fn multi_segment_8_connections_with_keepalive_reuse() {
     assert_eq!(done.size, size);
     assert_eq!(done.path, dir.path().join("a.bin"));
     assert_eq!(sha256_file(&done.path), expected_sha256(11, size));
-    assert!(!dir.path().join("a.bin.prismpart").exists());
+    assert!(!dir.path().join("a.bin.merodmpart").exists());
     let stats = srv.stats();
     assert!(
         stats.max_concurrent >= 6,
@@ -1223,7 +1223,7 @@ async fn empty_file_post_and_headers() {
     req.body = Some("a=1&b=2".into());
     req.cookies = Some("sid=abc".into());
     req.referer = Some("https://example.com/page".into());
-    req.user_agent = Some("PrismTest/1".into());
+    req.user_agent = Some("MeroDMTest/1".into());
     req.headers = vec![("X-Custom".into(), "1".into())];
     let done = wait(&engine().start(req, None, vec![]), 30).await.unwrap();
     assert_eq!(sha256_file(&done.path), expected_sha256(26, size));
@@ -1239,7 +1239,7 @@ async fn empty_file_post_and_headers() {
         posts[0].referer.as_deref(),
         Some("https://example.com/page")
     );
-    assert_eq!(posts[0].user_agent.as_deref(), Some("PrismTest/1"));
+    assert_eq!(posts[0].user_agent.as_deref(), Some("MeroDMTest/1"));
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -1272,7 +1272,7 @@ async fn set_connections_and_cancel() {
         !h.is_finished(),
         "finished before the connections were lowered"
     );
-    let part = h.snapshot().path.unwrap().with_extension("bin.prismpart");
+    let part = h.snapshot().path.unwrap().with_extension("bin.merodmpart");
     assert!(part.exists());
     h.cancel(true);
     assert_eq!(wait(&h, 10).await.unwrap_err(), EngineError::Cancelled);
@@ -1540,7 +1540,7 @@ async fn request_size_falls_back_after_a_reset() {
 }
 
 /// A server that hangs up on anything that calls itself Chrome (#402): the download goes on under
-/// Prism's own name, for every request.
+/// MeroDM's own name, for every request.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn a_server_that_hangs_up_on_a_browser_name_is_asked_as_prism() {
     use tokio::io::{AsyncReadExt, AsyncWriteExt};

@@ -8,13 +8,13 @@
 //! Where things go:
 //!
 //! * **Windows** — two manifest files in `<data dir>/native-messaging/`
-//!   (`dev.prism.host.chromium.json` with `allowed_origins`,
-//!   `dev.prism.host.firefox.json` with `allowed_extensions`), and per-user
-//!   registry keys `HKCU\Software\<vendor>\NativeMessagingHosts\dev.prism.host`
+//!   (`com.mero.merodm.host.chromium.json` with `allowed_origins`,
+//!   `com.mero.merodm.host.firefox.json` with `allowed_extensions`), and per-user
+//!   registry keys `HKCU\Software\<vendor>\NativeMessagingHosts\com.mero.merodm.host`
 //!   whose default value is the manifest path:
 //!   Chrome/Brave/Vivaldi/Opera → `Google\Chrome`, Chromium and Chrome for Testing →
 //!   `Chromium`, Edge → `Microsoft\Edge`, Firefox → `Mozilla`.
-//! * **Linux** — `dev.prism.host.json` in each browser's `NativeMessagingHosts`
+//! * **Linux** — `com.mero.merodm.host.json` in each browser's `NativeMessagingHosts`
 //!   dir under `$XDG_CONFIG_HOME` (default `~/.config`), Firefox in
 //!   `~/.mozilla/native-messaging-hosts`, Waterfox in `~/.waterfox/native-messaging-hosts`
 //!   (and Firefox's). Flatpak browsers are detected and
@@ -159,7 +159,7 @@ pub struct Locations {
     /// Testing: replaces the home directory used for Linux/macOS browser dirs.
     pub home: Option<PathBuf>,
     /// Testing (Windows): replaces `Software` as the HKCU root of all keys,
-    /// e.g. `Software\PrismTest`, so tests never touch real browser keys.
+    /// e.g. `Software\MeroDMTest`, so tests never touch real browser keys.
     pub registry_root: Option<String>,
 }
 
@@ -168,7 +168,7 @@ pub struct Locations {
 pub struct RegisterOptions {
     /// Browsers to register; empty = all supported (see [`Browser::ALL`]).
     pub browsers: Vec<Browser>,
-    /// Absolute path of the `prism-native-host` executable the manifest points to.
+    /// Absolute path of the `merodm-native-host` executable the manifest points to.
     pub host_path: PathBuf,
     /// Chromium extension IDs allowed to connect (default: [`CHROME_EXTENSION_ID`]).
     pub chrome_extension_ids: Vec<String>,
@@ -200,7 +200,7 @@ pub struct BrowserStatus {
     pub installed: bool,
     /// `false` for setups native messaging can't reach (e.g. Flatpak browsers).
     pub supported: bool,
-    /// A valid `dev.prism.host` manifest is registered for this browser.
+    /// A valid `com.mero.merodm.host` manifest is registered for this browser.
     pub registered: bool,
     pub manifest_path: Option<PathBuf>,
     /// The registered manifest's `path` is the host executable we compared against.
@@ -943,9 +943,9 @@ mod tests {
     #[test]
     fn manifests() {
         let host = PathBuf::from(if cfg!(windows) {
-            r"C:\Prism\prism-native-host.exe"
+            r"C:\MeroDM\merodm-native-host.exe"
         } else {
-            "/opt/prism/prism-native-host"
+            "/opt/prism/merodm-native-host"
         });
         let m = chromium_manifest(&host, &["abc".into(), "chrome-extension://def".into()]);
         assert_eq!(m["name"], HOST_NAME);
@@ -1015,13 +1015,13 @@ mod tests {
     }
 
     /// Full register → status → unregister cycle against a sandboxed location
-    /// (temp manifest dir + `HKCU\Software\PrismTest\...` on Windows, temp home elsewhere).
+    /// (temp manifest dir + `HKCU\Software\MeroDMTest\...` on Windows, temp home elsewhere).
     #[test]
     fn register_status_unregister_sandboxed() {
         let dir = tempfile::tempdir().unwrap();
         let host = dir.path().join(crate::HOST_BINARY_NAME);
         fs::write(&host, b"").unwrap();
-        let unique = format!("Software\\PrismTest{}", std::process::id());
+        let unique = format!("Software\\MeroDMTest{}", std::process::id());
         let loc = Locations {
             manifest_dir: Some(dir.path().join("nm")),
             home: Some(dir.path().join("home")),
@@ -1124,7 +1124,7 @@ mod tests {
         );
         assert_eq!(wf.allowed, crate::firefox_extension_ids());
         assert!(
-            home.join(".waterfox/native-messaging-hosts/dev.prism.host.json")
+            home.join(".waterfox/native-messaging-hosts/com.mero.merodm.host.json")
                 .exists()
         );
         assert_eq!("waterfox".parse::<Browser>().unwrap(), Browser::Waterfox);
@@ -1132,7 +1132,7 @@ mod tests {
         unregister(&[Browser::Waterfox], &loc).unwrap();
         assert!(
             !home
-                .join(".waterfox/native-messaging-hosts/dev.prism.host.json")
+                .join(".waterfox/native-messaging-hosts/com.mero.merodm.host.json")
                 .exists()
         );
         assert!(status(&[Browser::Firefox], &host, &loc)[0].registered);
@@ -1145,7 +1145,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let host = dir.path().join(crate::HOST_BINARY_NAME);
         fs::write(&host, b"").unwrap();
-        let unique = format!("Software\\PrismTestHZ{}", std::process::id());
+        let unique = format!("Software\\MeroDMTestHZ{}", std::process::id());
         let loc = Locations {
             manifest_dir: Some(dir.path().join("nm")),
             home: Some(dir.path().join("home")),
@@ -1199,7 +1199,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let host = dir.path().join(crate::HOST_BINARY_NAME);
         fs::write(&host, b"").unwrap();
-        let unique = format!("Software\\PrismTestTh{}", std::process::id());
+        let unique = format!("Software\\MeroDMTestTh{}", std::process::id());
         let loc = Locations {
             manifest_dir: Some(dir.path().join("nm")),
             home: Some(dir.path().join("home")),

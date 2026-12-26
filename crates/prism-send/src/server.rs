@@ -622,7 +622,7 @@ async fn upload(
     }
 }
 
-/// Part of a file (Prism to Prism: several connections per file).
+/// Part of a file (MeroDM to MeroDM: several connections per file).
 async fn upload_part(
     State(svc): State<Svc>,
     Extension(conn): Extension<Conn>,
@@ -636,7 +636,7 @@ async fn upload_part(
         Ok(t) => t,
         Err(r) => return r,
     };
-    // Parts come from a Prism sending over several connections: this side says so too.
+    // Parts come from a MeroDM sending over several connections: this side says so too.
     if let Some(tr) = svc.st.lock().transfers.get_mut(&t.session) {
         tr.info.fast = true;
     }

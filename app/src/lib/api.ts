@@ -249,8 +249,6 @@ export const api = {
   /** Opens (or brings forward) the Tools window for a tab, files and a size. */
   openTools: (request: ToolsRequest) => invoke<void>("open_tools", { request }),
   openSend: (paths: string[]) => invoke<void>("open_send", { paths }),
-  announcementsFeed: () => invoke<unknown>("announcements_feed"),
-  announcementsCheck: () => invoke<unknown>("announcements_check"),
   openFile: (path: string) => invoke<void>("open_file", { path }),
   revealPath: (path: string) => invoke<void>("reveal_path", { path }),
   addTorrent: (args: {
@@ -288,16 +286,10 @@ export const api = {
   startFilesDrag: (ids: string[]) => invoke<void>("start_files_drag", { ids }),
   /** Shows a file selected in its folder. */
   openPath: (path: string) => invoke<void>("open_path", { path }),
-  /** A newer Prism release, or null when up to date. */
-  checkUpdate: () => invoke<UpdateInfo | null>("check_update"),
-  /** Downloads, installs and restarts into the update (progress: `update-progress` events). */
-  installUpdate: () => invoke<void>("install_update"),
   /** The folder to pick in the browser's "Load unpacked" dialog. */
   extensionFolder: (firefox: boolean) => invoke<string | null>("extension_folder", { firefox }),
   /** Starts (or focuses) the browser. It can't be sent to `chrome://extensions` directly. */
   openBrowser: (browser: string) => invoke<void>("open_browser", { browser }),
-  /** Prism's Chrome Web Store page in that browser (the default browser if it can't start). */
-  openExtensionStore: (browser: string) => invoke<void>("open_extension_store", { browser }),
   /** Linux: a sound through the system's player (see NATIVE_SOUNDS). */
   /** Extract a finished archive (ZIP, 7z, RAR, tar…) into a folder beside it, which opens unless
    * `open` is false (#56, #339). `password` is tried instead of the saved ones and kept when

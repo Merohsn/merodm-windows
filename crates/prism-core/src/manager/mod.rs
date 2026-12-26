@@ -147,7 +147,7 @@ pub(crate) struct Inner {
     pub ext_seen: std::sync::atomic::AtomicI64,
     /// ffmpeg resolved by the video service (managed or system), for the engine's remuxer.
     pub ffmpeg_path: Mutex<Option<PathBuf>>,
-    /// When a failed video last made Prism look for a newer yt-dlp.
+    /// When a failed video last made MeroDM look for a newer yt-dlp.
     pub ytdlp_checked: Mutex<Option<std::time::Instant>>,
     /// One `probe_video` per page at a time: a second request waits for the first's result.
     pub probe_locks: Mutex<HashMap<String, Arc<tokio::sync::Mutex<()>>>>,
@@ -170,14 +170,14 @@ impl Core {
         crate::rt::init();
         std::fs::create_dir_all(&opts.data_dir).context("create data dir")?;
         std::fs::create_dir_all(opts.data_dir.join("logs")).ok();
-        let db = Db::open(&opts.data_dir.join("prism.db")).context("open database")?;
+        let db = Db::open(&opts.data_dir.join("merodm.db")).context("open database")?;
         restrict_permissions(&opts.data_dir);
 
         let mut settings: Settings = db
             .get_setting("settings")?
             .and_then(|s| serde_json::from_str(&s).ok())
             .unwrap_or_default();
-        // A limit left on when Prism closed doesn't slow down the next start (#478).
+        // A limit left on when MeroDM closed doesn't slow down the next start (#478).
         if settings.downloads.limiter_off_on_start && settings.downloads.speed_limiter_enabled {
             settings.downloads.speed_limiter_enabled = false;
             db.set_setting("settings", &serde_json::to_string(&settings)?)?;
@@ -329,7 +329,7 @@ impl Core {
         }
         // After an in-app update: continue what was running before the restart.
         core.resume_after_restart();
-        // Closed with downloads running and "Continue downloads when Prism starts" on (#213).
+        // Closed with downloads running and "Continue downloads when MeroDM starts" on (#213).
         if core.settings().downloads.continue_on_start {
             core.continue_items(interrupted);
         }
@@ -361,7 +361,7 @@ impl Core {
         let _ = self.0.events.send(event);
     }
 
-    /// The "Download complete" sound for something the shell finished by itself: a Prism Send
+    /// The "Download complete" sound for something the shell finished by itself: a MeroDM Send
     /// transfer. Off when that sound is off.
     pub fn sound_complete(&self) {
         let s = self.settings().sounds;
@@ -433,7 +433,7 @@ impl Core {
 
     /// The proxy Settings › Proxy names for a request to `url` made outside the download
     /// engine (the in-app updater, #381), as one URL with its user name and password inside.
-    /// `None` = no proxy of Prism's own: the system's, or none, or a host on the bypass list.
+    /// `None` = no proxy of MeroDM's own: the system's, or none, or a host on the bypass list.
     pub fn proxy_url_for(&self, url: &str) -> Option<String> {
         jobs::explicit_proxy_url(&self.settings(), &url::Url::parse(url).ok()?)
     }
@@ -730,7 +730,7 @@ impl Core {
                 .get(id)
                 .cloned()
                 .ok_or_else(|| anyhow!("unknown item"))?;
-            // A received file (Prism Send) has nothing to download.
+            // A received file (MeroDM Send) has nothing to download.
             if item.trashed || item.status == Status::Completed || item.kind == ItemKind::Received {
                 return Ok(());
             }
@@ -889,8 +889,8 @@ impl Core {
         }
     }
 
-    /// Finished downloads whose file is no longer where Prism saved it: moved, renamed or
-    /// deleted outside Prism (#225). Only where the folder itself is there, so an unplugged drive
+    /// Finished downloads whose file is no longer where MeroDM saved it: moved, renamed or
+    /// deleted outside MeroDM (#225). Only where the folder itself is there, so an unplugged drive
     /// or a network share that's away doesn't count as missing. Torrents (folders of files) aren't
     /// checked.
     pub fn missing_files(&self) -> Vec<String> {
@@ -1014,7 +1014,7 @@ impl Core {
             (Some(t), Some(hash)) => t.remove(&hash, delete_files).await.is_ok(),
             _ => false,
         };
-        // Finished, trashed before, or Prism just started: the session doesn't know it, and a
+        // Finished, trashed before, or MeroDM just started: the session doesn't know it, and a
         // torrent with several files is a folder, not one file.
         if delete_files
             && !removed
@@ -1046,7 +1046,7 @@ impl Core {
         let Some(item) = st.items.get(id) else {
             return false;
         };
-        // Decided before, or added by a Prism that always made a folder.
+        // Decided before, or added by a MeroDM that always made a folder.
         let request = item.request.as_ref();
         if request.is_some_and(|r| r.get("flat").is_some() || r.get("infoHash").is_some()) {
             return jobs::torrent_flat(item);
@@ -1666,7 +1666,7 @@ impl Core {
         }
         self.0.ipc.lock().take();
         platform::set_keep_awake(false);
-        // Fold the write-ahead log back into prism.db so the file on disk is complete.
+        // Fold the write-ahead log back into merodm.db so the file on disk is complete.
         self.0.db.checkpoint();
     }
 
@@ -1738,12 +1738,12 @@ impl Core {
     }
 
     /// Settings from an exported file. A file can come from anyone, so it doesn't choose which
-    /// programs Prism runs (GHSA-p4jr-mgjh-7vfr): the custom virus scanner's command and its
+    /// programs MeroDM runs (GHSA-p4jr-mgjh-7vfr): the custom virus scanner's command and its
     /// arguments, and the yt-dlp and ffmpeg paths stay this computer's. A file that asks for the
     /// custom scanner keeps the scanner set here; the built-in ones (Auto, Defender, ClamAV) and
     /// everything else come from the file.
     pub fn import_settings(&self, text: &str) -> Result<Settings> {
-        let mut s: Settings = serde_json::from_str(text).context("not a Prism settings file")?;
+        let mut s: Settings = serde_json::from_str(text).context("not a MeroDM settings file")?;
         let current = self.settings();
         s.antivirus.command = current.antivirus.command;
         s.antivirus.args = current.antivirus.args;
@@ -1754,7 +1754,7 @@ impl Core {
         s.video.ffmpeg_path = current.video.ffmpeg_path;
         // Imported preferences must never silently enable permanent deletion.
         s.video.remove_after_remux = false;
-        // Nor whether agents and scripts may control Prism (#232).
+        // Nor whether agents and scripts may control MeroDM (#232).
         s.automation = current.automation;
         self.replace_settings(s)
     }
@@ -1979,7 +1979,7 @@ fn restrict_permissions(data_dir: &Path) {
     {
         use std::os::unix::fs::PermissionsExt;
         let _ = std::fs::set_permissions(data_dir, std::fs::Permissions::from_mode(0o700));
-        for f in ["prism.db", "prism.db-wal", "prism.db-shm", "settings.json"] {
+        for f in ["merodm.db", "merodm.db-wal", "merodm.db-shm", "settings.json"] {
             let p = data_dir.join(f);
             if p.exists() {
                 let _ = std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o600));
@@ -2018,20 +2018,20 @@ fn resume_part_path(item: &DownloadItem) -> Option<PathBuf> {
 /// The in-progress file, its sidecar directory and a video's temp folder.
 fn remove_partial_files(item: &DownloadItem, others: &FilesOfOthers) {
     if let Some(part) = resume_part_path(item).filter(|p| !others.has(p)) {
-        // Only Prism's own partial files/folders (the path may come from an imported list).
+        // Only MeroDM's own partial files/folders (the path may come from an imported list).
         let name = part
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
-        if name.ends_with(".prismpart.d") && part.is_dir() {
+        if name.ends_with(".merodmpart.d") && part.is_dir() {
             let _ = std::fs::remove_dir_all(&part);
-        } else if name.ends_with(".prismpart") {
+        } else if name.ends_with(".merodmpart") {
             prism_engine::remove_part_file(&part);
         }
     }
     if file_name_stays_inside(item) {
         let mut part = item.path().into_os_string();
-        part.push(".prismpart");
+        part.push(".merodmpart");
         let part = PathBuf::from(part);
         if !others.has(&part) {
             prism_engine::remove_part_file(&part);
@@ -2172,7 +2172,7 @@ mod tests {
         remove_item_files(&item("file.zip"), &FilesOfOthers::default());
         assert!(!own.exists());
         // So does its partial file.
-        let part = save_dir.join("next.zip.prismpart");
+        let part = save_dir.join("next.zip.merodmpart");
         std::fs::write(&part, "x").unwrap();
         remove_item_files(&item("next.zip"), &FilesOfOthers::default());
         assert!(!part.exists());

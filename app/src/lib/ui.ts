@@ -12,7 +12,7 @@ export type Sheet =
   | { kind: "grabber"; projectId?: string | null }
   | { kind: "whatsnew" }
   | { kind: "guide" }
-  | { kind: "announcement"; announcement: import("./announcements").Announcement };
+;
 
 export type Dialog =
   | { kind: "category"; category?: Category }

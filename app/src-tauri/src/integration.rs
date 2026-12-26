@@ -8,9 +8,9 @@ use tauri::{AppHandle, Manager};
 pub fn bundled_host_path() -> PathBuf {
     let exe = std::env::current_exe().unwrap_or_default();
     let name = if cfg!(windows) {
-        "prism-native-host.exe"
+        "merodm-native-host.exe"
     } else {
-        "prism-native-host"
+        "merodm-native-host"
     };
     exe.parent()
         .map(|d| d.join(name))
@@ -28,7 +28,7 @@ pub fn host_path() -> PathBuf {
     let bundled = bundled_host_path();
     if let Some(appimage) = std::env::var_os("APPIMAGE") {
         let data = prism_core::paths::data_dir();
-        let stable = data.join("bin").join("prism-native-host");
+        let stable = data.join("bin").join("merodm-native-host");
         let copy = || -> std::io::Result<()> {
             std::fs::create_dir_all(data.join("bin"))?;
             let needs_copy = std::fs::metadata(&stable).map(|m| m.len()).ok()
@@ -134,9 +134,9 @@ fn file_dialog_path(path: PathBuf) -> PathBuf {
 }
 
 /// Where the browser loads the extension from when not straight from the app's resources:
-/// * macOS: a folder inside Prism.app can't be picked comfortably in the browser's file dialog;
+/// * macOS: a folder inside MeroDM.app can't be picked comfortably in the browser's file dialog;
 /// * AppImage: the resources sit under the AppImage's mount point (`/tmp/.mount_XXXXXX`), which
-///   changes on every run, so the browser would lose the extension once Prism restarts.
+///   changes on every run, so the browser would lose the extension once MeroDM restarts.
 ///
 /// Both keep a copy in the data dir that the app refreshes when an update changes it.
 fn extension_copy_root() -> Option<PathBuf> {
@@ -164,29 +164,6 @@ pub fn refresh_extension_copies(app: &AppHandle) {
 /// user to paste.
 pub fn open_browser(browser: &str) -> Result<(), String> {
     launch(browser, None).map_err(|e| format!("Could not start the browser: {e}"))
-}
-
-/// Prism's extension in the Chrome Web Store (Chrome, Edge, Brave, Opera, Vivaldi, Chromium).
-pub const EXTENSION_STORE_URL: &str = "https://chromewebstore.google.com/detail/prism-download-manager/mmcdeiglkbfbicdjboocmhehodogilfl";
-
-/// Prism's add-on in Firefox Add-ons (Firefox, Zen, Waterfox).
-pub const FIREFOX_ADDON_URL: &str =
-    "https://addons.mozilla.org/firefox/addon/prism-download-manager/";
-
-/// Where `browser` gets Prism's extension: Firefox Add-ons for Firefox, Zen and Waterfox, else the Chrome
-/// Web Store.
-pub fn store_url(browser: &str) -> &'static str {
-    if matches!(browser, "firefox" | "zen" | "waterfox") {
-        FIREFOX_ADDON_URL
-    } else {
-        EXTENSION_STORE_URL
-    }
-}
-
-/// Opens the extension's store page in `browser`.
-pub fn open_extension_store(browser: &str) -> Result<(), String> {
-    launch(browser, Some(store_url(browser)))
-        .map_err(|e| format!("Could not start the browser: {e}"))
 }
 
 #[cfg(windows)]
@@ -333,7 +310,7 @@ fn copy_dir(src: &std::path::Path, dst: &std::path::Path) -> std::io::Result<()>
 
 #[cfg(test)]
 mod tests {
-    use super::{EXTENSION_STORE_URL, FIREFOX_ADDON_URL, store_url, sync_dir};
+    use super::sync_dir;
     use std::fs;
     use std::path::Path;
 
@@ -345,35 +322,23 @@ mod tests {
 
         for (input, expected) in [
             (
-                r"\\?\C:\Prism 日本語\extension\chromium",
-                r"C:\Prism 日本語\extension\chromium",
+                r"\\?\C:\MeroDM 日本語\extension\chromium",
+                r"C:\MeroDM 日本語\extension\chromium",
             ),
             (
-                r"\\?\UNC\server\share\Prism\extension\firefox",
-                r"\\server\share\Prism\extension\firefox",
+                r"\\?\UNC\server\share\MeroDM\extension\firefox",
+                r"\\server\share\MeroDM\extension\firefox",
             ),
             (
-                r"C:\Prism\extension\chromium",
-                r"C:\Prism\extension\chromium",
+                r"C:\MeroDM\extension\chromium",
+                r"C:\MeroDM\extension\chromium",
             ),
-            (r"\\?\Volume{1234}\Prism", r"\\?\Volume{1234}\Prism"),
+            (r"\\?\Volume{1234}\MeroDM", r"\\?\Volume{1234}\MeroDM"),
         ] {
             assert_eq!(
                 file_dialog_path(PathBuf::from(input)),
                 PathBuf::from(expected)
             );
-        }
-    }
-
-    #[test]
-    fn firefox_and_zen_get_firefox_add_ons() {
-        assert_eq!(store_url("firefox"), FIREFOX_ADDON_URL);
-        assert_eq!(store_url("zen"), FIREFOX_ADDON_URL);
-        assert_eq!(store_url("waterfox"), FIREFOX_ADDON_URL);
-        for b in [
-            "chrome", "edge", "brave", "opera", "vivaldi", "helium", "chromium",
-        ] {
-            assert_eq!(store_url(b), EXTENSION_STORE_URL, "{b}");
         }
     }
 
@@ -400,7 +365,7 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let mount = |id: &str| {
             tmp.path()
-                .join(format!(".mount_{id}/usr/lib/Prism/extension/chromium"))
+                .join(format!(".mount_{id}/usr/lib/MeroDM/extension/chromium"))
         };
         let copy = tmp.path().join("data/extension/chromium");
 

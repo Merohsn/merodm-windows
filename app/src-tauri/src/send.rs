@@ -1,4 +1,4 @@
-//! Prism Send in the app. The service runs while the Prism Send window is open (it starts when
+//! MeroDM Send in the app. The service runs while the MeroDM Send window is open (it starts when
 //! the window's page asks, and stops when the window goes away); its events go to that window,
 //! and received files join the download list.
 
@@ -48,7 +48,7 @@ pub fn init(app: &AppHandle) {
 }
 
 /// The end of a transfer of files: the "Download complete" sound, and a notification when the
-/// Prism Send window isn't the one in front. Each transfer once (its last state can come twice).
+/// MeroDM Send window isn't the one in front. Each transfer once (its last state can come twice).
 fn finished(app: &AppHandle, t: &TransferInfo) {
     use tauri_plugin_notification::NotificationExt;
     static SEEN: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
@@ -76,7 +76,7 @@ fn finished(app: &AppHandle, t: &TransferInfo) {
     let _ = app
         .notification()
         .builder()
-        .title("Prism Send")
+        .title("MeroDM Send")
         .body(summary(t))
         .show();
 }
@@ -103,7 +103,7 @@ fn on_event(app: &AppHandle, e: SendEvent) {
                 && let Err(err) = core.add_received_file(path, from)
             {
                 tracing::warn!(
-                    "Prism Send: {} not added to the list: {err:#}",
+                    "MeroDM Send: {} not added to the list: {err:#}",
                     path.display()
                 );
             }
@@ -153,7 +153,7 @@ fn ensure_alias(core: &Core) {
     if core.settings().send.alias.trim().is_empty() {
         let name = names::random_name();
         if let Err(e) = core.update_settings(&serde_json::json!({ "send": { "alias": name } })) {
-            tracing::warn!("Prism Send: could not save the device name: {e:#}");
+            tracing::warn!("MeroDM Send: could not save the device name: {e:#}");
         }
     }
 }
@@ -197,7 +197,7 @@ pub fn window_gone(app: &AppHandle) {
     tauri::async_runtime::spawn(async move { svc.stop().await });
 }
 
-/// Changes Prism Send's settings (`{alias?, pin?, fast?, folder?, addToList?}`) and applies them.
+/// Changes MeroDM Send's settings (`{alias?, pin?, fast?, folder?, addToList?}`) and applies them.
 #[tauri::command]
 pub async fn send_update(
     core: State<'_, Core>,
@@ -417,7 +417,7 @@ pub async fn send_inspect(paths: Vec<PathBuf>) -> CmdResult<Vec<PathInfo>> {
         .map_err(|e| e.to_string())
 }
 
-/// Opens (or brings forward) the Prism Send window, with files to send if given.
+/// Opens (or brings forward) the MeroDM Send window, with files to send if given.
 #[tauri::command]
 pub async fn open_send(app: AppHandle, paths: Option<Vec<PathBuf>>) -> CmdResult<()> {
     windows::open_send(&app, paths.unwrap_or_default()).map_err(|e| e.to_string())

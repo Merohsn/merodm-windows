@@ -1,5 +1,5 @@
 //! The Tools on real files: tiny test media made with ffmpeg's own sources (a 3 s video, a
-//! tone, pictures), converted and made smaller with the ffmpeg on PATH or in Prism's tools
+//! tone, pictures), converted and made smaller with the ffmpeg on PATH or in MeroDM's tools
 //! folder. Skipped when there's no ffmpeg (nothing is downloaded).
 
 use std::path::{Path, PathBuf};
@@ -9,12 +9,12 @@ use prism_video::media::{MediaKind, MediaProblem, Quality, Target, convert, pack
 use prism_video::tools::which;
 use prism_video::{CancellationToken, VideoError, VideoOptions, VideoService};
 
-/// Prism's own tools folder (where the app keeps the ffmpeg it downloaded).
+/// MeroDM's own tools folder (where the app keeps the ffmpeg it downloaded).
 fn prism_tools_dir() -> Option<PathBuf> {
     let base = if cfg!(windows) {
-        PathBuf::from(std::env::var_os("APPDATA")?).join("Prism")
+        PathBuf::from(std::env::var_os("APPDATA")?).join("MeroDM")
     } else if cfg!(target_os = "macos") {
-        PathBuf::from(std::env::var_os("HOME")?).join("Library/Application Support/Prism")
+        PathBuf::from(std::env::var_os("HOME")?).join("Library/Application Support/MeroDM")
     } else {
         PathBuf::from(std::env::var_os("HOME")?).join(".local/share/prism")
     };
@@ -34,7 +34,7 @@ fn ffmpeg_dir() -> Option<PathBuf> {
 
 fn setup() -> Option<(VideoService, PathBuf, tempfile::TempDir)> {
     let Some(dir) = ffmpeg_dir() else {
-        eprintln!("no ffmpeg on PATH or in Prism's tools folder, skipping");
+        eprintln!("no ffmpeg on PATH or in MeroDM's tools folder, skipping");
         return None;
     };
     let tools = tempfile::tempdir().unwrap();

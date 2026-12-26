@@ -584,7 +584,7 @@ pub(crate) fn torrent_hash(item: &DownloadItem) -> Option<String> {
         .map(String::from)
 }
 
-/// The files (indexes) Prism made for a torrent without being asked for them: the session
+/// The files (indexes) MeroDM made for a torrent without being asked for them: the session
 /// creates every file of a torrent. They go once the torrent is finished.
 fn placeholder_files(item: &DownloadItem) -> Vec<usize> {
     item.request
@@ -1495,7 +1495,7 @@ fn outdated_ytdlp(message: &str) -> bool {
         && (m.contains("http error 403") || m.contains("confirm you are on the latest version"))
 }
 
-/// Installs yt-dlp and deno on first use, and Prism's own yt-dlp when the system's is too old for
+/// Installs yt-dlp and deno on first use, and MeroDM's own yt-dlp when the system's is too old for
 /// YouTube (#43). Offline, an old yt-dlp still works for other sites, so only a tool that is
 /// still missing is an error.
 async fn prepare_video_tools(core: &Core) -> Result<()> {

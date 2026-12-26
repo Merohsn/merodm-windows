@@ -1,4 +1,4 @@
-//! Announcements: short notes from Prism's authors (a new community, a survey, a heads-up),
+//! Announcements: short notes from MeroDM's authors (a new community, a survey, a heads-up),
 //! shown in the app now and then. They come from one small JSON file on GitHub, asked for
 //! 15 seconds after start and every 6 hours after; the request is all that leaves the computer.
 //! Settings › General turns them off.
@@ -102,7 +102,7 @@ async fn fetch(core: &Core, url: &str, etag: Option<&str>) -> anyhow::Result<Fet
         return Ok(Fetched::New(serde_json::from_slice(&bytes)?, None));
     }
     let mut builder = reqwest::Client::builder()
-        .user_agent(format!("Prism/{}", env!("CARGO_PKG_VERSION")))
+        .user_agent(format!("MeroDM/{}", env!("CARGO_PKG_VERSION")))
         .connect_timeout(Duration::from_secs(8))
         .timeout(Duration::from_secs(15));
     if let Some(proxy) = core.proxy_url_for(url) {

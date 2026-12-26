@@ -21,7 +21,7 @@ for _ in range(100):
     if os.path.exists("$PRISM_DATA_DIR/ipc.json"): break
     time.sleep(0.1)
 p.terminate(); p.wait(timeout=10)
-db = sqlite3.connect("$PRISM_DATA_DIR/prism.db")
+db = sqlite3.connect("$PRISM_DATA_DIR/merodm.db")
 s = {"general": {"showCaptureDialog": False, "showCompletionDialog": False}, "downloads": {"defaultDir": "$DL", "useCategoryFolders": False}, "onboardingDone": True}
 db.execute("INSERT OR REPLACE INTO settings(key, value) VALUES ('settings', ?)", (json.dumps(s),))
 db.commit()
@@ -31,7 +31,7 @@ rm -f "$PRISM_DATA_DIR/ipc.json"
 python3 - <<'PY'
 import hashlib, json, os, struct, subprocess, time, urllib.request
 url = "http://127.0.0.1:18766/file/linux-smoke.bin?size=50331648&seed=9&throttle=8M"
-host = subprocess.Popen(["prism-native-host", "chrome-extension://mmcdeiglkbfbicdjboocmhehodogilfl/"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+host = subprocess.Popen(["merodm-native-host", "chrome-extension://mmcdeiglkbfbicdjboocmhehodogilfl/"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
 def ask(msg):
     data = json.dumps(msg).encode()
     t = time.perf_counter()
@@ -45,7 +45,7 @@ r = ask({"id": "2", "type": "download", "url": url, "referrer": "https://example
 assert r["accepted"], r
 path = "/tmp/prism-smoke/dl/linux-smoke.bin"
 for _ in range(300):
-    if os.path.exists(path) and os.path.getsize(path) == 50331648 and not os.path.exists(path + ".prismpart"):
+    if os.path.exists(path) and os.path.getsize(path) == 50331648 and not os.path.exists(path + ".merodmpart"):
         break
     time.sleep(0.2)
 got = hashlib.sha256(open(path, "rb").read()).hexdigest()

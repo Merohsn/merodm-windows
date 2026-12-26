@@ -103,7 +103,7 @@ describe('decideCapture', () => {
     expect(decideCapture({ ...base, method: 'POST' }, S, ctx).reason).toMatch(/POST/);
     expect(isHandoffUrl('ftp://x/y.zip')).toBe(true);
   });
-  it('recognises magnet links for "Download with Prism" (#197)', () => {
+  it('recognises magnet links for "Download with MeroDM" (#197)', () => {
     expect(isMagnetUrl('magnet:?xt=urn:btih:abc&dn=x')).toBe(true);
     expect(isMagnetUrl('MAGNET:?xt=urn:btih:abc')).toBe(true);
     expect(isMagnetUrl('https://x.com/magnet:?xt=1')).toBe(false);

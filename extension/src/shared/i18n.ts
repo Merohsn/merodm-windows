@@ -1,11 +1,9 @@
 import english from '../../static/_locales/en/messages.json';
-import japanese from '../../static/_locales/ja/messages.json';
-import persian from '../../static/_locales/fa/messages.json';
 import { api } from './api';
 import { STATE_KEY } from './settings';
 
 /**
- * Texts of the extension's own pages and menus. They follow the language chosen in the Prism app
+ * Texts of the extension's own pages and menus. They follow the language chosen in the MeroDM app
  * (the app sends it in its `hello` reply, see `applyAppSettings`), not the browser's: with the app
  * in Persian the extension speaks Persian even in an English browser. While the app has not told
  * (never connected, an older app) or follows the system, the browser's language is used.
@@ -14,13 +12,13 @@ import { STATE_KEY } from './settings';
 type Message = keyof typeof english;
 type Catalog = Record<string, { message: string }>;
 
-export const EXTENSION_LANGUAGES = ['en', 'ja', 'fa'] as const;
+export const EXTENSION_LANGUAGES = ['en'] as const;
 export type ExtensionLanguage = (typeof EXTENSION_LANGUAGES)[number];
 
-export const CATALOGS: Record<ExtensionLanguage, Catalog> = { en: english, ja: japanese, fa: persian };
+export const CATALOGS: Record<ExtensionLanguage, Catalog> = { en: english };
 
 /** Written right to left: the pages mirror (`<html dir="rtl">`). */
-const RTL: readonly ExtensionLanguage[] = ['fa'];
+const RTL: readonly ExtensionLanguage[] = [];
 
 const code = (tag: string | undefined): string => (tag ?? '').split(/[-_]/)[0]?.toLowerCase() ?? '';
 const known = (c: string): c is ExtensionLanguage => (EXTENSION_LANGUAGES as readonly string[]).includes(c);

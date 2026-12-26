@@ -1,0 +1,79 @@
+name: MeroDM Windows
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Windows x64 (unsigned)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Dependencies
+        run: |
+          npm ci --prefix app
+          npm ci --prefix extension
+
+      - name: Browser extension
+        run: npm run build --prefix extension
+
+      - name: Native messaging host (sidecar)
+        run: node scripts/build-sidecar.mjs --target x86_64-pc-windows-msvc
+
+      - name: Build app (NSIS + MSI)
+        working-directory: app
+        shell: bash
+        run: npx tauri build --target x86_64-pc-windows-msvc --bundles nsis,msi
+
+      - name: Portable zip
+        shell: pwsh
+        run: ./scripts/make-portable.ps1 -Target x86_64-pc-windows-msvc
+
+      - name: Checksums
+        shell: pwsh
+        run: |
+          $out = "target/x86_64-pc-windows-msvc/release/bundle"
+          $files = @()
+          $files += Get-ChildItem "$out/nsis/*.exe" -ErrorAction SilentlyContinue
+          $files += Get-ChildItem "$out/msi/*.msi" -ErrorAction SilentlyContinue
+          $files += Get-ChildItem "packaging/out/*.zip" -ErrorAction SilentlyContinue
+          $files | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name } | Set-Content packaging/out/SHA256SUMS.txt
+          Get-Content packaging/out/SHA256SUMS.txt
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: merodm-windows-x64
+          if-no-files-found: error
+          path: |
+            target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+            target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi
+            packaging/out/*.zip
+            packaging/out/SHA256SUMS.txt
+            extension/build/*.zip
+
+      - name: Sizes
+        shell: pwsh
+        run: |
+          Get-ChildItem target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe, target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi, packaging/out/*.zip |
+            ForEach-Object { "{0} {1:N1} MB" -f $_.Name, ($_.Length / 1MB) } | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append

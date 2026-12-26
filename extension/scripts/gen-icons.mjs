@@ -1,4 +1,4 @@
-// Renders the Prism mark into PNG toolbar/store icons (no dependencies).
+// Renders the MeroDM mark into PNG toolbar/store icons (no dependencies).
 // Same geometry as src/shared/icons.ts → prismMark(). Run: node scripts/gen-icons.mjs
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

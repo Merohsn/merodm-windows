@@ -38,12 +38,6 @@ const PAGE: Record<string, string> = {
 /** Firefox-based browsers: Firefox's extension, from Firefox Add-ons. */
 const FIREFOX_FAMILY = ["firefox", "zen", "waterfox"];
 
-/** Prism's extension in the Chrome Web Store: Chrome, Edge, Brave, Opera, Vivaldi, Helium and Chromium install it from there. */
-export const EXTENSION_STORE_URL = "https://chromewebstore.google.com/detail/prism-download-manager/mmcdeiglkbfbicdjboocmhehodogilfl";
-/** Prism's add-on in Firefox Add-ons: Firefox and Zen install it from there. */
-export const FIREFOX_ADDON_URL = "https://addons.mozilla.org/firefox/addon/prism-download-manager/";
-/** The store's install button as each browser labels it (Chrome's label elsewhere). */
-const ADD_LABEL: Record<string, string> = { brave: "Add to Brave", opera: "Add to Opera" };
 
 const OS: "windows" | "mac" | "linux" = /Mac/i.test(navigator.userAgent) ? "mac" : /Linux/i.test(navigator.userAgent) ? "linux" : "windows";
 
@@ -78,8 +72,8 @@ function pickDefault(browsers: BrowserIntegration[]): string {
 }
 
 /**
- * Step-by-step guide that gets the browser extension installed: pick your browser, open Prism in
- * the Chrome Web Store (Firefox and Zen: Firefox Add-ons) and add it — with a live check that
+ * Step-by-step guide that gets the browser extension installed: pick your browser, open MeroDM in
+ * the extension MeroDM ships in its own folder and add it — with a live check that
  * turns green the moment the extension connects. Adding it by hand stays one click away.
  *
  * Button and setting names of the browser itself ("Add to Chrome", "Developer mode", …) stay in
@@ -94,17 +88,11 @@ export function BrowserConnect({ status, connected, hideOwnStatus }: { status: I
   const [browser, setBrowser] = useState<string | null>(null);
   const current = browser ?? (status ? pickDefault(status.browsers) : "chrome");
   const firefox = FIREFOX_FAMILY.includes(current);
-  // "Prefer to add it by hand?" (below the store guide): the unpacked extension Prism ships.
-  const [byHand, setByHand] = useState(false);
+  // The unpacked extension MeroDM ships in its own folder (no store listing of its own).
   const [folder, setFolder] = useState<string | null>(null);
   useEffect(() => {
-    if (byHand) void api.extensionFolder(firefox).then(setFolder, () => setFolder(null));
-  }, [firefox, byHand]);
-  // A Prism extension someone loaded by hand earlier ("Load unpacked"): the store version
-  // updates by itself, but the browser won't add it while the old one is still installed.
-  const manual = !firefox && !byHand && status?.extensionInstallType === "development";
-  // Store steps start after the "remove the copy added by hand" step when that one shows.
-  const step = manual ? 1 : 0;
+    void api.extensionFolder(firefox).then(setFolder, () => setFolder(null));
+  }, [firefox]);
 
   const name = SHORT[current] ?? current;
   const paste = OS === "mac" ? "⌘ V" : "Ctrl V";
@@ -124,17 +112,6 @@ export function BrowserConnect({ status, connected, hideOwnStatus }: { status: I
       ms: 6000,
     });
   };
-  const openStore = async () => {
-    try {
-      await api.openExtensionStore(current);
-    } catch {
-      toast(t("Couldn't open the browser"), { body: t("Copy the store link and open it in your browser."), ms: 6000 });
-    }
-  };
-  const copyStoreLink = async () => {
-    if (await copyText(firefox ? FIREFOX_ADDON_URL : EXTENSION_STORE_URL)) toast(t("Store link copied"), { kind: "success", ms: 1800 });
-  };
-  const addLabel = firefox ? "Add to Firefox" : (ADD_LABEL[current] ?? "Add to Chrome");
   const copyFolder = async () => {
     if (folder && (await copyText(folder))) toast(t("Folder path copied"), { kind: "success", ms: 1800 });
   };
@@ -170,74 +147,8 @@ export function BrowserConnect({ status, connected, hideOwnStatus }: { status: I
         ))}
       </div>
 
-      <ol className="bsteps">
-        {manual && (
-          <li className="bstep">
-            <span className="bstep__n">1</span>
-            <div className="bstep__txt">
-              <div className="bstep__t">{t("Remove the Prism you added by hand")}</div>
-              <div className="bstep__d">
-                {tr("The store version updates by itself. On {address} click {button} under Prism. The button copies the address and opens {browser}.", {
-                  address: <code className="selectable">{PAGE[current]}</code>,
-                  button: <b>Remove</b>,
-                  browser: name,
-                })}
-              </div>
-            </div>
-            <button type="button" className="btn btn--sm" onClick={openPage}>
-              <Icon name="copy" size={14} /> {t("Copy & open {browser}", { browser: name })}
-            </button>
-          </li>
-        )}
-        <li className="bstep">
-          <span className="bstep__n">{step + 1}</span>
-          <div className="bstep__txt">
-            <div className="bstep__t">{firefox ? t("Open Prism in Firefox Add-ons") : t("Open Prism in the Chrome Web Store")}</div>
-            <div className="bstep__d">
-              {current === "edge"
-                ? t("Edge asks once to allow extensions from other stores: click {button} at the top of the page.", { button: "Allow" })
-                : current === "opera"
-                  ? t("Opera first offers its free “{addon}” add-on: add it, then come back to the page.", { addon: "Install Chrome Extensions" })
-                  : t("The store page opens in {browser}.", { browser: name })}{" "}
-              <button type="button" className="linkbtn" onClick={copyStoreLink}>
-                {t("Copy link")}
-              </button>
-            </div>
-          </div>
-          <button type="button" className="btn btn--primary" onClick={openStore}>
-            <Icon name="browser" size={15} /> {t("Open in {browser}", { browser: name })}
-          </button>
-        </li>
-        <li className="bstep">
-          <span className="bstep__n">{step + 2}</span>
-          <div className="bstep__txt">
-            <div className="bstep__t">{t("Click “{button}”", { button: addLabel })}</div>
-            <div className="bstep__d">{t("The blue button at the top right of the store page. It's free.")}</div>
-          </div>
-          <FakeButton label={addLabel} />
-        </li>
-        <li className="bstep">
-          <span className="bstep__n">{step + 3}</span>
-          <div className="bstep__txt">
-            <div className="bstep__t">{t("Confirm with “{button}”", { button: firefox ? "Add" : "Add extension" })}</div>
-            <div className="bstep__d">{t("{browser} asks once whether to add Prism. From then on it updates Prism by itself.", { browser: name })}</div>
-          </div>
-          <FakeButton label={firefox ? "Add" : "Add extension"} />
-        </li>
-        {!firefox && (
-          <li className="bstep">
-            <span className="bstep__n">{step + 4}</span>
-            <div className="bstep__txt">
-              <div className="bstep__t">{t("Pin Prism next to the address bar")}</div>
-              <div className="bstep__d">{t("Click the puzzle icon, then the pin next to Prism. The check below turns green as soon as it's connected.")}</div>
-            </div>
-            <FakeButton label={t("Pin")} icon="pin" />
-          </li>
-        )}
-      </ol>
-
       <AnimatePresence mode="wait" initial={false}>
-        {hideOwnStatus && connected && !manual ? null : connected && !manual ? (
+        {hideOwnStatus && connected ? null : connected ? (
           <motion.div
             key="ok"
             className="bstatus bstatus--ok"
@@ -250,25 +161,22 @@ export function BrowserConnect({ status, connected, hideOwnStatus }: { status: I
               <Icon name="check" size={16} strokeWidth={2.4} />
             </span>
             <div>
-              <b>{t("Connected!")}</b> {t("Downloads and videos from your browser now open in Prism.")}
-              <div className="bstatus__sub">{t("Tip: pin the Prism icon next to the address bar (puzzle icon → pin).")}</div>
+              <b>{t("Connected!")}</b> {t("Downloads and videos from your browser now open in MeroDM.")}
+              <div className="bstatus__sub">{t("Tip: pin the MeroDM icon next to the address bar (puzzle icon → pin).")}</div>
             </div>
           </motion.div>
         ) : (
           <motion.div key="wait" className="bstatus" role="status" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <span className="bstatus__spin" aria-hidden="true" />
             <div>
-              {manual ? t("Waiting for the store version…") : t("Waiting for the extension…")} <span className="text-tertiary">{t("this turns green as soon as it's installed.")}</span>
+              {t("Waiting for the extension…")} <span className="text-tertiary">{t("this turns green as soon as it's installed.")}</span>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
       <div className="bconnect__manual">
-        <button type="button" className="disclose" aria-expanded={byHand} onClick={() => setByHand(!byHand)}>
-          <Icon name={byHand ? "chevron-down" : "chevron-right"} size={12} strokeWidth={2.2} /> {t("Prefer to add it by hand?")}
-        </button>
-        {byHand && firefox && (
+        {firefox && (
           <>
             <p className="t-small text-tertiary">{t("{browser} removes a temporary add-on when it restarts; the one from Firefox Add-ons stays and updates itself.", { browser: name })}</p>
             <ol className="bsteps">
@@ -305,7 +213,7 @@ export function BrowserConnect({ status, connected, hideOwnStatus }: { status: I
               <li className="bstep bstep--wide">
                 <span className="bstep__n">3</span>
                 <div className="bstep__txt">
-                  <div className="bstep__t">{t("Pick manifest.json in the Prism folder")}</div>
+                  <div className="bstep__t">{t("Pick manifest.json in the MeroDM folder")}</div>
                   <div className="bstep__d">{pasteHint}</div>
                 </div>
                 <div className="howto__path bstep__full">
@@ -323,10 +231,10 @@ export function BrowserConnect({ status, connected, hideOwnStatus }: { status: I
             </ol>
           </>
         )}
-        {byHand && !firefox && (
+        {!firefox && (
           <>
             <p className="t-small text-tertiary">
-              {t("Without the store: load the folder Prism keeps up to date. A copy added this way doesn't update by itself — after a Prism update, click ↻ next to Prism on the extensions page.")}
+              {t("Without the store: load the folder MeroDM keeps up to date. A copy added this way doesn't update by itself — after a MeroDM update, click ↻ next to MeroDM on the extensions page.")}
             </p>
             <ol className="bsteps">
               <li className="bstep">
@@ -352,7 +260,7 @@ export function BrowserConnect({ status, connected, hideOwnStatus }: { status: I
               <li className="bstep bstep--wide">
                 <span className="bstep__n">3</span>
                 <div className="bstep__txt">
-                  <div className="bstep__t">{t("Click “{button}” and choose the Prism folder", { button: "Load unpacked" })}</div>
+                  <div className="bstep__t">{t("Click “{button}” and choose the MeroDM folder", { button: "Load unpacked" })}</div>
                   <div className="bstep__d">{pasteHint}</div>
                 </div>
                 <FakeButton label="Load unpacked" />
@@ -461,24 +369,24 @@ export function ConnectBanner({ onOpen }: { onOpen: () => void }) {
               {outdated ? (
                 status?.extensionInstallType === "development" ? (
                   <span className="cbanner__txt">
-                    <b>{t("Prism's extension is now in the Chrome Web Store.")}</b>{" "}
-                    {t("Yours ({version}) was added by hand and won't update by itself: switch to the store version, it takes a minute.", { version: status?.extensionVersion ?? "" })}
+                    <b>{t("Your browser runs an older MeroDM extension.")}</b>{" "}
+                    {t("It was added by hand and doesn't update by itself: reload it, or load the new folder again (steps below).")}
                   </span>
                 ) : (
                   <span className="cbanner__txt">
-                    {tr("{older} ({version}, Prism is {appVersion}).", {
-                      older: <b>{t("Your browser still runs an older Prism extension")}</b>,
+                    {tr("{older} ({version}, MeroDM is {appVersion}).", {
+                      older: <b>{t("Your browser still runs an older MeroDM extension")}</b>,
                       version: status?.extensionVersion,
                       appVersion: status?.appVersion,
                     })}{" "}
                     {OS === "mac"
-                      ? t("Reload it: on {page} click ↻ next to Prism, or restart the browser.", { page: "chrome://extensions" })
-                      : t("Reload it: on {page} or {page2} click ↻ next to Prism, or restart the browser.", { page: "chrome://extensions", page2: "edge://extensions" })}
+                      ? t("Reload it: on {page} click ↻ next to MeroDM, or restart the browser.", { page: "chrome://extensions" })
+                      : t("Reload it: on {page} or {page2} click ↻ next to MeroDM, or restart the browser.", { page: "chrome://extensions", page2: "edge://extensions" })}
                   </span>
                 )
               ) : (
                 <span className="cbanner__txt">
-                  <b>{t("Catch downloads straight from your browser.")}</b> {t("Add the Prism extension — it takes about a minute.")}
+                  <b>{t("Catch downloads straight from your browser.")}</b> {t("Add the MeroDM extension — it takes about a minute.")}
                 </span>
               )}
               <button type="button" className="btn btn--primary btn--sm" onClick={onOpen}>

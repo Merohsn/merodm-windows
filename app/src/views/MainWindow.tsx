@@ -10,7 +10,6 @@ import { useApp } from "../lib/store";
 import { attempt, toast, useUi } from "../lib/ui";
 import { BottomPane } from "./BottomPane";
 import { useWhatsNew } from "./sheets/WhatsNewSheet";
-import { useAnnouncements } from "./sheets/AnnouncementSheet";
 import { ConnectBanner } from "./BrowserConnect";
 import { Dialogs } from "./dialogs/Dialogs";
 import { DownloadTable } from "./DownloadTable";
@@ -20,7 +19,6 @@ import { Sheets } from "./Sheets";
 import { Sidebar } from "./Sidebar";
 import { StatusBar } from "./StatusBar";
 import { TitleRow } from "./TitleRow";
-import { UpdateBanner } from "./UpdateBanner";
 import { Toolbar } from "./Toolbar";
 import { listIds } from "./useListing";
 import { IS_MAC, shortcutCtrl, shortcutKey } from "../lib/platform";
@@ -40,14 +38,14 @@ export function MainWindow() {
   const rail = useUi((s) => s.sidebarCollapsed);
 
   useEffect(() => {
-    // Shown after the first paint, unless Prism started in the background (autostart) or
+    // Shown after the first paint, unless MeroDM started in the background (autostart) or
     // "Start minimized" is on: then it waits in the tray.
     const show = () => requestAnimationFrame(() => requestAnimationFrame(() => void win.show()));
     api.mainWindowStartsVisible().then((visible) => visible !== false && show(), show);
   }, []);
 
   // Settings › General › "Remove downloads whose files were deleted": checked again whenever the
-  // window comes to the front (files are usually deleted while Prism is in the background).
+  // window comes to the front (files are usually deleted while MeroDM is in the background).
   useEffect(() => {
     let last = 0;
     const check = () => {
@@ -73,7 +71,6 @@ export function MainWindow() {
   useCoreNotifications();
   useMissingFiles();
   useWhatsNew();
-  useAnnouncements();
 
   // ---- drag & drop of links / .torrent files anywhere on the window -------------------
   const onDragOver = (e: React.DragEvent) => {
@@ -100,7 +97,6 @@ export function MainWindow() {
         <Toolbar />
         <TitleRow />
         <div className="banner-stack">
-          <UpdateBanner />
           {!compact && <ConnectBanner onOpen={() => useUi.getState().openSheet({ kind: "settings", section: "browser" })} />}
         </div>
         <DownloadTable />
@@ -128,9 +124,9 @@ export function MainWindow() {
   );
 }
 
-/** Marks finished downloads whose file was moved or deleted outside Prism (#225): checked soon
+/** Marks finished downloads whose file was moved or deleted outside MeroDM (#225): checked soon
  * after opening, when the window comes back to the front, and every minute while it's shown;
- * and at once when files dragged out of Prism were moved by the drop (#355). */
+ * and at once when files dragged out of MeroDM were moved by the drop (#355). */
 function useMissingFiles() {
   useEffect(() => {
     let last = 0;

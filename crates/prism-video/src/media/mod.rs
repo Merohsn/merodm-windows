@@ -66,7 +66,7 @@ pub(crate) fn has_encoder(list: &str, name: &str) -> bool {
 }
 
 /// Whether an ffmpeg with these encoders can make `target`. A system ffmpeg can be built without
-/// some (Homebrew's has no libwebp or libvorbis); Prism's own builds have them all. OGG always
+/// some (Homebrew's has no libwebp or libvorbis); MeroDM's own builds have them all. OGG always
 /// works: ffmpeg's own Vorbis encoder stands in for libvorbis.
 pub fn can_make(target: Target, encoders: &str) -> bool {
     let need: &[&str] = match target {
