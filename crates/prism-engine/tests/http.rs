@@ -1542,7 +1542,7 @@ async fn request_size_falls_back_after_a_reset() {
 /// A server that hangs up on anything that calls itself Chrome (#402): the download goes on under
 /// MeroDM's own name, for every request.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn a_server_that_hangs_up_on_a_browser_name_is_asked_as_prism() {
+async fn a_server_that_hangs_up_on_a_browser_name_is_asked_as_merodm() {
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
     init_tracing();
     let size = 3 * MIB;
@@ -1571,7 +1571,7 @@ async fn a_server_that_hangs_up_on_a_browser_name_is_asked_as_prism() {
                         count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
                         return;
                     }
-                    assert!(head.contains("user-agent: prism/"), "{head}");
+                    assert!(head.contains("user-agent: merodm/"), "{head}");
                     let range = head
                         .lines()
                         .find_map(|l| l.strip_prefix("range: bytes="))
