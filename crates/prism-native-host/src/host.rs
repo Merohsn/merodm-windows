@@ -79,7 +79,16 @@ pub fn handle_message(client: &AppClient, body: &[u8]) -> Value {
         Ok(v) => protocol::attach_id(&id, v),
         Err((code, message)) => {
             log_info!("{ty} {id} failed: {code} {message}");
-            protocol::error_reply(&id, code, message)
+            // What the popup shows under Details: which host, and what ipc.json said, so a
+            // connection failure can be diagnosed without reading files on the user's machine.
+            let mut reply = protocol::error_reply(&id, code, message);
+            if let Some(obj) = reply.as_object_mut() {
+                obj.insert(
+                    "diag".into(),
+                    json!({ "host": crate::VERSION, "ipc": client.diag() }),
+                );
+            }
+            reply
         }
     };
     log_debug!("{ty} {id} answered in {:?}", started.elapsed());

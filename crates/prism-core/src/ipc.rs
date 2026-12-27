@@ -50,7 +50,12 @@ pub struct IpcInfo {
 }
 
 /// Header of a health check that asks the app to prove it holds the token.
-pub const CHALLENGE_HEADER: &str = "x-prism-challenge";
+///
+/// The app reads the same header name in `prism_core::ipc::CHALLENGE_HEADER`. The two crates are
+/// separate on purpose (the app core must not depend on the host), so the literal is pinned on
+/// both sides by a test: the rebrand renamed it here and not in the app, and every connection
+/// failed with "the app's port is not answered by MeroDM" until 1.4.6.
+pub const CHALLENGE_HEADER: &str = "x-merodm-challenge";
 
 /// Longest challenge answered (the host sends 64 hex digits).
 const MAX_CHALLENGE: usize = 128;
@@ -347,7 +352,9 @@ mod tests {
         let get = |challenge: Option<&str>| {
             let mut rb = client.get(&url);
             if let Some(c) = challenge {
-                rb = rb.header(CHALLENGE_HEADER, c);
+                // The host's own literal (prism_native_host::ipc::CHALLENGE_HEADER), not ours: the
+                // app must answer the header the host actually sends.
+                rb = rb.header("X-MeroDM-Challenge", c);
             }
             async move {
                 rb.send()

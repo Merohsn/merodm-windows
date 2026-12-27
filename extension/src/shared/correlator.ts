@@ -1,8 +1,16 @@
+/** What the host saw when a request failed (host version, and what ipc.json said). */
+export interface ConnectionDiag {
+  host?: string;
+  ipc?: { port?: number | null; pid?: number | null; version?: string | null; path?: string | null };
+}
+
 /** Error from the native host / app (`code` mirrors the protocol error codes). */
 export class NativeError extends Error {
   constructor(
     public readonly code: string,
     message: string,
+    /** Present on host failures since 1.4.6: shown under Details in the popup. */
+    public readonly diag?: ConnectionDiag,
   ) {
     super(message);
     this.name = 'NativeError';

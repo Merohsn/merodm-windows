@@ -1,5 +1,5 @@
 import { api } from '../shared/api';
-import { Correlator, NativeError, classifyDisconnect } from '../shared/correlator';
+import { Correlator, type ConnectionDiag, NativeError, classifyDisconnect } from '../shared/correlator';
 import type { AppRequest, ReplyMap } from '../shared/protocol';
 import { NATIVE_HOST_NAME } from '../shared/protocol';
 
@@ -101,7 +101,11 @@ export class NativeClient {
         reply = await this.viaOneShot(envelope, timeoutMs);
       }
       if (reply.ok === false) {
-        throw new NativeError(reply.error?.code ?? 'app_error', reply.error?.message ?? 'request failed');
+        throw new NativeError(
+          reply.error?.code ?? 'app_error',
+          reply.error?.message ?? 'request failed',
+          reply.diag as ConnectionDiag | undefined,
+        );
       }
       this.emit(true, undefined, reply);
       return reply as unknown as ReplyMap[K];

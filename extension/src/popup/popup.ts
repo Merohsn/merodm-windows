@@ -11,6 +11,8 @@ const app = document.getElementById('app')!;
 let tabId = -1;
 let state: PopupState | null = null;
 let busy = false;
+/** The Start MeroDM button was pressed and the app is opening its port. */
+let starting = false;
 /** The rendition picked in each stream's row (by family key); the best one otherwise. */
 const chosen = new Map<string, string>();
 
@@ -39,8 +41,26 @@ function chip(c: ConnectionInfo): string {
   return `<span class="chip bad" id="conn" data-state="${c.state}"><span class="dot"></span>${t('notConnected')}</span>`;
 }
 
+/** What the host saw on the last failure: its own version, and the port and pid from ipc.json. */
+function diagLine(c: ConnectionInfo): string {
+  const d = c.diag;
+  if (!d) return '';
+  const bits: string[] = [];
+  if (d.host) bits.push(`host ${d.host}`);
+  if (d.ipc?.port) bits.push(`port ${d.ipc.port}`);
+  if (d.ipc?.pid) bits.push(`pid ${d.ipc.pid}`);
+  if (d.ipc?.version) bits.push(`app ${d.ipc.version}`);
+  return bits.length ? `<br><span class="small diag">${esc(bits.join(' · '))}</span>` : '';
+}
+
 function alertCard(c: ConnectionInfo): string {
   if (c.state === 'connected' || c.state === 'unknown') return '';
+  if (starting) {
+    return `<section class="alert glass" id="fix">
+    <span class="ic starting">${icons.refresh(18)}</span><b>${t('startingMeroDM')}</b>
+    <p>${t('startingMeroDMHint')}</p>
+  </section>`;
+  }
   const missing = c.state === 'host_missing';
   const title = missing ? t('integrationMissing') : t('prismUnreachable');
   const hint = missing
@@ -48,7 +68,7 @@ function alertCard(c: ConnectionInfo): string {
     : t('startOrRepairHint');
   return `<section class="alert glass" id="fix">
     <span class="ic">${icons.alert(18)}</span><b>${title}</b>
-    <p>${hint}${c.error ? `<br><span class="small">${esc(t('details', c.error))}</span>` : ''}</p>
+    <p>${hint}${c.error ? `<br><span class="small">${esc(t('details', c.error))}</span>` : ''}${diagLine(c)}</p>
     <div class="actions">
       ${missing ? '' : `<button class="btn primary" data-act="launch">${icons.external(14)}${t('startMeroDM')}</button>`}
       <button class="btn" data-act="retry">${icons.refresh(14)}${t('retry')}</button>
@@ -167,6 +187,16 @@ async function refreshStatus(): Promise<void> {
   }
 }
 
+/** After asking the host to start MeroDM, wait for it to open its port (about 35 s). */
+async function waitForApp(): Promise<void> {
+  for (let i = 0; i < 23; i++) {
+    await refreshStatus();
+    if (state?.connection.state === 'connected') return;
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  toast(t('stillNotRunning'), true);
+}
+
 async function act(el: HTMLElement): Promise<void> {
   if (busy) return;
   const a = el.dataset.act;
@@ -196,13 +226,23 @@ async function act(el: HTMLElement): Promise<void> {
         if (r?.ok) toast(r.count === 1 ? t('sentOne') : r.count ? t('sentMany', String(r.count)) : t('nothingFound'));
         break;
       case 'open':
-      case 'launch':
+      case 'launch': {
+        const launching = a === 'launch';
+        if (launching) {
+          starting = true;
+          render();
+        }
         r = await sendInternal<ActionResult>({ kind: 'openApp', page: 'main' });
         if (r?.ok) {
-          if (a === 'open') window.close();
-          else await refreshStatus();
+          if (launching) await waitForApp();
+          else window.close();
+        }
+        if (launching) {
+          starting = false;
+          render();
         }
         break;
+      }
       case 'retry':
         await refreshStatus();
         r = { ok: true };
@@ -244,6 +284,15 @@ onLanguageChange(() => {
   if (state) render();
 });
 
+/** While the panel is open and MeroDM is not connected, follow the app by itself: starting it
+ * from the Start menu should turn the panel green without a Retry. */
+let poll: ReturnType<typeof setInterval> | undefined;
+function followConnection(): void {
+  poll ??= setInterval(() => {
+    if (!busy && state && state.connection.state !== 'connected') void refreshStatus();
+  }, 3000);
+}
+
 (async () => {
   await initLanguage();
   setDocumentLanguage();
@@ -255,4 +304,5 @@ onLanguageChange(() => {
   }
   await load();
   await refreshStatus();
+  followConnection();
 })();

@@ -1,6 +1,7 @@
 /** Messages between content scripts / popup / options and the background (field `kind`). */
 import type { ElementSource, MediaItem } from './media';
 import type { BatchKind, VideoStream } from './protocol';
+import type { ConnectionDiag } from './correlator';
 import type { StoredState } from './settings';
 
 export type ConnectionState = 'unknown' | 'connected' | 'app_down' | 'host_missing' | 'error';
@@ -11,6 +12,8 @@ export interface ConnectionInfo {
   error?: string;
   errorCode?: string;
   checkedAt?: number;
+  /** What the host saw on the last failure: its version and what ipc.json said (1.4.6+). */
+  diag?: ConnectionDiag;
 }
 
 export interface VideoOption {

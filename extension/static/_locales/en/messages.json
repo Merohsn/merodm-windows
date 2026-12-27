@@ -395,5 +395,14 @@
   },
   "quality": {
     "message": "Quality"
+  },
+  "startingMeroDM": {
+    "message": "Starting MeroDM…"
+  },
+  "startingMeroDMHint": {
+    "message": "Waiting for MeroDM to open its browser port. The first start can take a few seconds."
+  },
+  "stillNotRunning": {
+    "message": "MeroDM is still not answering. Open it and press Retry."
   }
 }

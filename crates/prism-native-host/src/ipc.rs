@@ -1,7 +1,7 @@
 //! Loopback HTTP client to the running app, plus app auto-launch.
 
 use serde::Deserialize;
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -13,7 +13,15 @@ use crate::protocol::codes;
 use crate::{log_debug, log_error, log_info};
 
 /// How long to wait for a launched app to come up.
-pub const LAUNCH_WAIT: Duration = Duration::from_secs(8);
+///
+/// A cold first start of an unsigned build (Defender scanning it, WebView2 initialising, the
+/// database opening) regularly needs more than the 8 s this used to be, and the app opens its
+/// port late in startup, after its window is already on screen.
+pub const LAUNCH_WAIT: Duration = Duration::from_secs(30);
+/// After we started MeroDM, wait this long for that instance before ever starting another.
+const LAUNCH_COOLDOWN: Duration = Duration::from_secs(60);
+/// How long a Retry waits for an app we started moments ago instead of launching a second one.
+const LAUNCH_GRACE: Duration = Duration::from_secs(6);
 /// Loopback connect timeout. Windows retries SYNs to a closed port for ~2 s,
 /// so a short timeout here is what keeps "app not running" detection fast.
 const CONNECT_TIMEOUT: Duration = Duration::from_millis(600);
@@ -115,6 +123,9 @@ pub struct AppClient {
     /// Parsed ipc.json plus the (mtime, len) stamp it was read at.
     cached: Mutex<Option<(IpcInfo, Stamp)>>,
     launch_lock: Mutex<()>,
+    /// When this host last started the app: a second instance cannot help, it finds the first
+    /// one's single-instance lock and exits while the first one keeps the port.
+    last_launch: Mutex<Option<Instant>>,
 }
 
 impl AppClient {
@@ -132,6 +143,7 @@ impl AppClient {
             app_exe,
             cached: Mutex::new(None),
             launch_lock: Mutex::new(()),
+            last_launch: Mutex::new(None),
         }
     }
 
@@ -333,19 +345,51 @@ impl AppClient {
         {
             return Ok(i);
         }
+        // We started MeroDM a moment ago: wait for that instance. Starting another would find its
+        // single-instance lock and exit while the first one still holds the port, which is how a
+        // Retry turned into a storm of "starting" lines.
+        if let Some(at) = *self.last_launch.lock().unwrap_or_else(|e| e.into_inner()) {
+            let since = at.elapsed();
+            if since < LAUNCH_COOLDOWN {
+                if let Some(i) = self.wait_healthy(LAUNCH_GRACE) {
+                    return Ok(i);
+                }
+                log_info!("not starting MeroDM again: started {since:?} ago");
+                return Err((
+                    codes::APP_UNREACHABLE,
+                    format!(
+                        "MeroDM was started {} s ago and is not answering yet",
+                        since.as_secs()
+                    ),
+                ));
+            }
+        }
         let started = Instant::now();
         // ipc.json from a previous run must not be mistaken for the new instance.
         let stale = self.load_ipc(false);
-        launch_app(&self.app_exe).map_err(|e| {
+        let mut child = launch_app(&self.app_exe).map_err(|e| {
             log_error!("launching {} failed: {e}", self.app_exe.display());
             (
                 codes::APP_UNREACHABLE,
                 format!("could not start MeroDM ({}): {e}", self.app_exe.display()),
             )
         })?;
-        log_info!("launched {} --background", self.app_exe.display());
+        *self.last_launch.lock().unwrap_or_else(|e| e.into_inner()) = Some(Instant::now());
+        log_info!(
+            "launched {} --background (pid {})",
+            self.app_exe.display(),
+            child.id()
+        );
         while started.elapsed() < LAUNCH_WAIT {
             thread::sleep(Duration::from_millis(60));
+            // The app died: say so at once instead of waiting out the whole window.
+            if let Ok(Some(status)) = child.try_wait() {
+                log_error!("MeroDM exited while starting ({status})");
+                return Err((
+                    codes::APP_UNREACHABLE,
+                    format!("MeroDM exited while starting ({status})"),
+                ));
+            }
             if let Some(i) = self.load_ipc(true) {
                 // A stale file is fine as soon as health answers on it.
                 if (Some(&i) != stale.as_ref() || started.elapsed() > Duration::from_millis(300))
@@ -360,6 +404,38 @@ impl AppClient {
             codes::APP_UNREACHABLE,
             format!("MeroDM did not start within {} s", LAUNCH_WAIT.as_secs()),
         ))
+    }
+
+    /// Waits up to `limit` for `ipc.json` to name an app that answers, without starting one.
+    fn wait_healthy(&self, limit: Duration) -> Option<IpcInfo> {
+        let started = Instant::now();
+        while started.elapsed() < limit {
+            thread::sleep(Duration::from_millis(100));
+            if let Some(i) = self.load_ipc(true)
+                && self.healthy(&i, HEALTH_TIMEOUT)
+            {
+                return Some(i);
+            }
+        }
+        None
+    }
+
+    /// What `ipc.json` says right now, for the popup's Details line when something fails.
+    pub fn diag(&self) -> Value {
+        match self.load_ipc(true) {
+            Some(i) => json!({
+                "port": i.port,
+                "pid": i.pid,
+                "version": i.version,
+                "path": self.ipc_path.as_ref().map(|p| p.display().to_string()),
+            }),
+            None => json!({
+                "port": Value::Null,
+                "pid": Value::Null,
+                "version": Value::Null,
+                "path": self.ipc_path.as_ref().map(|p| p.display().to_string()),
+            }),
+        }
     }
 }
 
@@ -393,7 +469,7 @@ fn classify_error(e: ureq::Error) -> Attempt {
 /// Starts `exe --background`, fully detached (no console window on Windows,
 /// own process group on Unix, all stdio to null so it can never write into
 /// the native messaging pipe).
-pub fn launch_app(exe: &Path) -> std::io::Result<()> {
+pub fn launch_app(exe: &Path) -> std::io::Result<std::process::Child> {
     if !exe.exists() {
         return Err(std::io::Error::new(
             std::io::ErrorKind::NotFound,
@@ -424,12 +500,12 @@ pub fn launch_app(exe: &Path) -> std::io::Result<()> {
         let mut cmd = make();
         cmd.creation_flags(base | CREATE_BREAKAWAY_FROM_JOB);
         match cmd.spawn() {
-            Ok(_) => Ok(()),
+            Ok(child) => Ok(child),
             Err(e) => {
                 log_debug!("spawn with breakaway failed ({e}), retrying without");
                 let mut cmd = make();
                 cmd.creation_flags(base);
-                cmd.spawn().map(|_| ())
+                cmd.spawn()
             }
         }
     }
@@ -438,11 +514,11 @@ pub fn launch_app(exe: &Path) -> std::io::Result<()> {
         use std::os::unix::process::CommandExt;
         let mut cmd = make();
         cmd.process_group(0);
-        cmd.spawn().map(|_| ())
+        cmd.spawn()
     }
     #[cfg(not(any(windows, unix)))]
     {
-        make().spawn().map(|_| ())
+        make().spawn()
     }
 }
 
@@ -451,6 +527,22 @@ mod tests {
     use super::*;
     use std::io::{BufRead, BufReader, Write};
     use std::net::TcpListener;
+
+    /// The app reads the challenge header through `prism_core::ipc::CHALLENGE_HEADER`, and the two
+    /// crates are separate, so nothing but this test keeps the literals equal. The rebrand renamed
+    /// the header here and not in the app, and every connection then failed with "the app's port is
+    /// not answered by MeroDM" (1.4.4 and 1.4.5). Reading the app's source keeps that from
+    /// shipping again.
+    #[test]
+    fn the_app_reads_the_challenge_header_we_send() {
+        assert_eq!(CHALLENGE_HEADER, "X-MeroDM-Challenge");
+        let app = include_str!("../../prism-core/src/ipc.rs");
+        assert!(
+            app.contains("\"x-merodm-challenge\""),
+            "prism_core::ipc::CHALLENGE_HEADER must be \"x-merodm-challenge\" to match this host's \
+             {CHALLENGE_HEADER:?}"
+        );
+    }
 
     #[test]
     fn health_proof_matches_the_apps() {

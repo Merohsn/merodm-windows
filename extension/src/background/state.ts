@@ -74,6 +74,7 @@ export function markConnected(appVersion?: string): void {
   if (appVersion) connection.appVersion = appVersion;
   delete connection.error;
   delete connection.errorCode;
+  delete connection.diag;
   connection.checkedAt = Date.now();
   if (changed) connectionListeners.forEach((l) => l(getConnection()));
 }
@@ -101,6 +102,7 @@ export function markFailure(err: NativeError): void {
   connection.state = state;
   connection.error = err.message;
   connection.errorCode = err.code;
+  connection.diag = err.diag;
   connection.checkedAt = Date.now();
   if (changed) connectionListeners.forEach((l) => l(getConnection()));
 }
