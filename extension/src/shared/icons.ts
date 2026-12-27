@@ -1,3 +1,5 @@
+import { api } from './api';
+
 /** Inline SVG icons (drawn for MeroDM; no third-party icon sets) and the MeroDM mark. */
 
 /** His MeroDM mark, lifted from the master artwork by scripts/gen-mero-icons.py. */
@@ -8,7 +10,7 @@ export function meroMark(size = 18, src = 'icons/mark-128.png'): string {
 /** The mark's extension URL: a content script runs inside the page, so a relative path will not do. */
 export function meroMarkSrc(): string {
   try {
-    return chrome.runtime.getURL('icons/mark-128.png');
+    return api.runtime.getURL('icons/mark-128.png');
   } catch {
     return 'icons/mark-128.png';
   }
