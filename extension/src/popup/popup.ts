@@ -1,6 +1,6 @@
 import { initLanguage, onLanguageChange, setDocumentLanguage, t } from '../shared/i18n';
 import { api, sendInternal } from '../shared/api';
-import { icons, prismMark } from '../shared/icons';
+import { icons, meroMark } from '../shared/icons';
 import { type MediaItem, type StreamFamily, groupStreams, humanSize, variantLabel } from '../shared/media';
 import type { ActionResult, ConnectionInfo, PopupState } from '../shared/messages';
 import type { BatchKind } from '../shared/protocol';
@@ -104,7 +104,7 @@ function render(): void {
   const capturing = st.settings.captureEnabled && !st.paused;
   app.innerHTML = `
     <header class="top">
-      <span class="tile">${prismMark(24)}</span>
+      <span class="tile">${meroMark(40)}</span>
       <div class="brand"><b>MeroDM</b><span class="muted">${t('downloadManager')}</span></div>
       ${chip(connection)}
     </header>
@@ -124,7 +124,7 @@ function render(): void {
       <button class="btn" data-act="collect" data-mode="videos">${icons.film(18)}${t('allVideos')}</button>
     </section>
     <footer class="foot">
-      <button class="btn ghost" data-act="open">${prismMark(16)}${t('openMeroDM')}</button>
+      <button class="btn ghost" data-act="open">${meroMark(16)}${t('openMeroDM')}</button>
       <span class="spacer"></span>
       <button class="btn ghost icon" data-act="options" title="${t('options')}" aria-label="${t('options')}">${icons.gear(16)}</button>
     </footer>`;

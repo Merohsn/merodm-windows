@@ -26,6 +26,8 @@ const common = {
   icons,
   action: { default_popup: 'popup.html', default_title: 'MeroDM', default_icon: { 16: icons[16], 32: icons[32] } },
   options_ui: { page: 'options.html', open_in_tab: true },
+  // the mark drawn inside a page's video button (content scripts cannot use a relative path)
+  web_accessible_resources: [{ resources: ['icons/mark-128.png'], matches: ['<all_urls>'] }],
   host_permissions: ['<all_urls>'],
   content_scripts: [{ matches: ['<all_urls>'], js: ['content.js'], run_at: 'document_start', all_frames: true }],
 };

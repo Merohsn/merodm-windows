@@ -1,21 +1,17 @@
-/** Inline SVG icons (drawn for MeroDM; no third-party icon sets). */
+/** Inline SVG icons (drawn for MeroDM; no third-party icon sets) and the MeroDM mark. */
 
-let gradSeq = 0;
+/** His MeroDM mark, lifted from the master artwork by scripts/gen-mero-icons.py. */
+export function meroMark(size = 18, src = 'icons/mark-128.png'): string {
+  return `<img class="mero-mark" src="${src}" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false">`;
+}
 
-/** The MeroDM mark: a glass prism splitting a white ray into a spectrum. */
-export function prismMark(size = 18): string {
-  const g = `prism-g${++gradSeq}`;
-  return `<svg class="prism-mark" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-<defs><linearGradient id="${g}" x1="5" y1="4" x2="19" y2="19" gradientUnits="userSpaceOnUse">
-<stop offset="0" stop-color="#bff3ff"/><stop offset=".55" stop-color="#9fb4ff"/><stop offset="1" stop-color="#c39bff"/></linearGradient></defs>
-<path d="M1.2 13.6 7.6 12.1" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
-<path d="m15.2 10.9 7.4-3.3" stroke="#ff6b8b" stroke-width="1.5" stroke-linecap="round"/>
-<path d="m15.6 11.9 7.3-.9" stroke="#ffc65c" stroke-width="1.5" stroke-linecap="round"/>
-<path d="m16 12.9 6.9 1.6" stroke="#4fe0a3" stroke-width="1.5" stroke-linecap="round"/>
-<path d="m16.4 13.9 6.1 4" stroke="#5fa8ff" stroke-width="1.5" stroke-linecap="round"/>
-<path d="M11.6 3.2 19.4 18.6H3.8Z" fill="url(#${g})" fill-opacity=".28" stroke="url(#${g})" stroke-width="1.7" stroke-linejoin="round"/>
-<path d="M11.6 6.4 9 11.6" stroke="#fff" stroke-opacity=".55" stroke-width="1" stroke-linecap="round"/>
-</svg>`;
+/** The mark's extension URL: a content script runs inside the page, so a relative path will not do. */
+export function meroMarkSrc(): string {
+  try {
+    return chrome.runtime.getURL('icons/mark-128.png');
+  } catch {
+    return 'icons/mark-128.png';
+  }
 }
 
 const s = (body: string, size = 16) =>

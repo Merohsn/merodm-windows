@@ -6,7 +6,7 @@ import { getLanguage, isRtl, t } from '../shared/i18n';
  */
 import { sendInternal } from '../shared/api';
 import { type ButtonSpot, areaOn, clampToViewport, placeAt, sameSpot, spotAt } from '../shared/button-position';
-import { icons, prismMark } from '../shared/icons';
+import { icons, meroMark, meroMarkSrc } from '../shared/icons';
 import { type ElementSource, elementSources, linkedinCommentaryPath, linkedinPostPath, postUrl } from '../shared/media';
 import { isVideoSite } from '../shared/rules';
 import { bestTitle } from '../shared/titles';
@@ -383,7 +383,7 @@ export class VideoButton {
       <div class="controls">
         <span class="grip glass" aria-hidden="true" title="${t('dragToMove')}"></span>
         <button class="pill glass" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="${t('downloadThisVideo')}" title="${t('downloadThisVideo')}">
-          ${prismMark(18)}<span class="label">${t('download')}</span><span class="chev">${icons.chevronDown(14)}</span>
+          ${meroMark(18, meroMarkSrc())}<span class="label">${t('download')}</span><span class="chev">${icons.chevronDown(14)}</span>
         </button>
         <button class="dismiss glass" type="button" aria-label="${t('hideMeroDMForVideo')}" title="${t('hideMeroDMUntilReload')}">
           ${icons.close(16)}
@@ -799,7 +799,7 @@ export class VideoButton {
   }
 
   private renderMenu(title: string, key: string, res: VideoOptionsResult | undefined): void {
-    const head = `<div class="head">${prismMark(16)}<span class="t">${esc(titleOf(res, title))}</span><span class="src">${res?.source === 'probe' ? 'MeroDM' : t('detected')}</span></div>`;
+    const head = `<div class="head">${meroMark(16, meroMarkSrc())}<span class="t">${esc(titleOf(res, title))}</span><span class="src">${res?.source === 'probe' ? 'MeroDM' : t('detected')}</span></div>`;
     if (!res) {
       this.menu.innerHTML = `${head}<div class="note">${t('overlayRestarting')}</div>`;
       return;

@@ -202,7 +202,7 @@ try {
   await show(page, '#first');
   const styles = await page.evaluate(() => {
     const root = document.querySelector('[data-prism-video-button]').shadowRoot;
-    return [...root.querySelectorAll('.wrap, .pill, .dismiss, .menu, .prism-mark')].map((el) => {
+    return [...root.querySelectorAll('.wrap, .pill, .dismiss, .menu, .mero-mark')].map((el) => {
       const s = getComputedStyle(el);
       return { el: el.className.baseVal ?? el.className, backdrop: s.backdropFilter, filter: s.filter, shadow: s.boxShadow, animation: s.animationIterationCount, bg: s.backgroundColor };
     });

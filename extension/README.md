@@ -263,7 +263,7 @@ src/content/              index, bypass (modifier tracking), video-button (+ sty
 src/popup/, src/options/  vanilla TS + CSS (shared tokens in src/shared/ui.css)
 src/shared/               protocol types, settings, rules, media, cookies, correlator, bypass, icons, api shim,
                           i18n (bundled catalogs), titles, button-position
-scripts/gen-icons.mjs     renders the Prism mark to static/icons/*.png (no deps)
+static/icons/*.png        his MeroDM artwork, written by scripts/gen-mero-icons.py
 test/                     vitest unit tests
 e2e/                      Playwright end-to-end test, mock app, test site
 ```

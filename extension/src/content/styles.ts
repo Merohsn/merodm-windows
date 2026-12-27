@@ -55,7 +55,7 @@ export const VIDEO_BUTTON_CSS = `
 .pill[aria-expanded="true"] .chev { transform: rotate(180deg); }
 .pill.done { border-color: rgba(79,224,163,.55); }
 .pill.err { border-color: rgba(255,107,139,.6); }
-.prism-mark { display: block; }
+.mero-mark { display: block; border-radius: 4px; }
 .menu {
   position: absolute; left: var(--menu-x); top: calc(100% + 6px);
   width: var(--menu-width); max-height: var(--menu-height); overflow: auto;
@@ -90,7 +90,7 @@ export const VIDEO_BUTTON_CSS = `
 .wrap.compact .controls { position: relative; }
 .wrap.compact .pill { width: 34px; height: 34px; padding: 0; gap: 0; justify-content: center; }
 .wrap.compact .pill .label, .wrap.compact .pill .chev { display: none; }
-.wrap.compact .prism-mark { width: 20px; height: 20px; }
+.wrap.compact .mero-mark { width: 20px; height: 20px; border-radius: 6px; }
 .wrap.compact .grip { display: none; }
 .wrap.compact .dismiss {
   position: absolute; top: -6px; left: -6px; width: 18px; height: 18px;
