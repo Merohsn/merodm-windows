@@ -290,6 +290,17 @@ const Toggle = ({ title, hint, value, onChange, disabled }: { title: string; hin
 );
 
 function SectionBody({ id, s }: { id: string; s: Settings }) {
+  // "Launch at startup" shows what Windows actually has, not what was last clicked: the entry can
+  // drift (turned off in Task Manager, a reinstall, another copy of the app registering it).
+  useEffect(() => {
+    if (id !== "general" || !IS_WINDOWS) return;
+    void api
+      .autostartState()
+      .then((on) => {
+        if (on !== s.general.launchAtStartup) save({ general: { launchAtStartup: on } });
+      })
+      .catch(() => undefined);
+  }, [id]);
   switch (id) {
     case "general": {
       // macOS calls the notification area the menu bar, and the texts say so everywhere else.

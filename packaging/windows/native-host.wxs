@@ -27,10 +27,16 @@
     <CustomAction Id="MeroDMStopHost" Directory="TARGETDIR"
                   ExeCommand="&quot;[SystemFolder]taskkill.exe&quot; /F /IM merodm-native-host.exe"
                   Execute="immediate" Return="ignore" />
+    <!-- The "Start with Windows" entry the app writes (HKCU Run). Remove it on uninstall so
+         nothing points at a deleted exe; a later install writes it again from the setting. -->
+    <CustomAction Id="MeroDMRemoveAutostart" Directory="TARGETDIR"
+                  ExeCommand="&quot;[SystemFolder]reg.exe&quot; delete &quot;HKCU\Software\Microsoft\Windows\CurrentVersion\Run&quot; /v MeroDM /f"
+                  Execute="immediate" Return="ignore" />
     <InstallExecuteSequence>
       <Custom Action="MeroDMStopHost" Before="InstallValidate" />
       <Custom Action="MeroDMRegisterHost" Before="InstallFinalize">NOT REMOVE</Custom>
       <Custom Action="MeroDMUnregisterHost" Before="RemoveFiles">REMOVE="ALL"</Custom>
+      <Custom Action="MeroDMRemoveAutostart" Before="RemoveFiles">REMOVE="ALL"</Custom>
     </InstallExecuteSequence>
   </Fragment>
 </Wix>

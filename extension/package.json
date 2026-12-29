@@ -1,6 +1,6 @@
 {
   "name": "prism-extension",
-  "version": "1.4.6",
+  "version": "1.4.7",
   "private": true,
   "description": "MeroDM download manager browser integration (Chromium MV3 + Firefox MV3)",
   "license": "MIT",

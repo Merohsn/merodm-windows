@@ -42,7 +42,9 @@ fn handle_conn(mut s: TcpStream, received: Received, honest: bool) {
         match k.to_ascii_lowercase().as_str() {
             "content-length" => len = v.trim().parse().unwrap(),
             "authorization" => auth = Some(v.trim().to_string()),
-            "x-prism-challenge" => challenge = Some(v.trim().to_string()),
+            h if h.eq_ignore_ascii_case(prism_native_host::ipc::CHALLENGE_HEADER) => {
+                challenge = Some(v.trim().to_string())
+            }
             _ => {}
         }
     }

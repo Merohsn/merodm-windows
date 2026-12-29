@@ -64,6 +64,10 @@ ShowInstDetails show
 !macro NSIS_HOOK_PREUNINSTALL
   DetailPrint "Removing browser integration..."
   nsExec::ExecToLog '"$INSTDIR\merodm-native-host.exe" unregister'
+  ; "Start with Windows" is MeroDM's own per-user Run entry (Settings > General writes it). Remove
+  ; it so the uninstall leaves nothing pointing at a deleted exe; the next install writes it again
+  ; from the setting, which is kept with his data.
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "MeroDM"
   !insertmacro PRISM_STOP_HOST
   ; Only remove the magnet handler if it still points at this installation.
   ReadRegStr $0 HKCU "Software\Classes\magnet\shell\open\command" ""

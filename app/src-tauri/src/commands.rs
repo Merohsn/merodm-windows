@@ -1166,6 +1166,23 @@ pub async fn set_autostart(app: AppHandle, enabled: bool) -> CmdResult<bool> {
     al.is_enabled().map_err(err)
 }
 
+/// Whether Windows actually starts MeroDM at login right now (not what the setting remembers).
+#[tauri::command]
+pub async fn autostart_state(app: AppHandle) -> CmdResult<bool> {
+    use tauri_plugin_autostart::ManagerExt;
+    if let Some(enabled) = crate::packaged::autostart_enabled() {
+        return Ok(enabled);
+    }
+    let on = app.autolaunch().is_enabled().map_err(err)?;
+    // Windows' own "Startup apps" switch is the user's word too: the entry can be there and still
+    // be off. Report what Windows will actually do, so the switch shows the truth.
+    #[cfg(target_os = "windows")]
+    if on && crate::startup_turned_off_in_windows(&app) {
+        return Ok(false);
+    }
+    Ok(on)
+}
+
 #[tauri::command]
 pub async fn quit_app(app: AppHandle) {
     crate::quit(&app).await

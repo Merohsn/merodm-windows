@@ -351,6 +351,8 @@ export const api = {
   removeDeletedFiles: () => invoke<number>("remove_deleted_files"),
   removeOldFinished: () => invoke<number>("remove_old_finished"),
   setAutostart: (enabled: boolean) => invoke<boolean>("set_autostart", { enabled }),
+  /** What Windows has right now, rather than what the setting remembers. */
+  autostartState: () => invoke<boolean>("autostart_state"),
   quit: () => invoke<void>("quit_app"),
   freeSpace: (path: string) => invoke<number | null>("free_space", { path }),
 };

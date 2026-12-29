@@ -32,7 +32,7 @@ const HEALTH_TIMEOUT: Duration = Duration::from_millis(1500);
 /// The same before a message: a busy app gets longer than while it is being launched.
 const PROOF_TIMEOUT: Duration = Duration::from_secs(5);
 /// Header of a health check that asks the app to prove it holds the token.
-const CHALLENGE_HEADER: &str = "X-MeroDM-Challenge";
+pub const CHALLENGE_HEADER: &str = "X-MeroDM-Challenge";
 
 /// Contents of `ipc.json` (written by the app).
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -380,15 +380,22 @@ impl AppClient {
             self.app_exe.display(),
             child.id()
         );
+        let mut child_running = true;
         while started.elapsed() < LAUNCH_WAIT {
             thread::sleep(Duration::from_millis(60));
-            // The app died: say so at once instead of waiting out the whole window.
-            if let Ok(Some(status)) = child.try_wait() {
-                log_error!("MeroDM exited while starting ({status})");
-                return Err((
-                    codes::APP_UNREACHABLE,
-                    format!("MeroDM exited while starting ({status})"),
-                ));
+            // The app died: say so at once instead of waiting out the whole window. A clean exit
+            // is not a failure: another instance already running takes over the launch (single
+            // instance) and answers on its own port, so keep waiting for health.
+            if child_running && let Ok(Some(status)) = child.try_wait() {
+                child_running = false;
+                if !status.success() {
+                    log_error!("MeroDM exited while starting ({status})");
+                    return Err((
+                        codes::APP_UNREACHABLE,
+                        format!("MeroDM exited while starting ({status})"),
+                    ));
+                }
+                log_info!("MeroDM handed the launch to a running instance ({status})");
             }
             if let Some(i) = self.load_ipc(true) {
                 // A stale file is fine as soon as health answers on it.

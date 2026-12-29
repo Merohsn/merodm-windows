@@ -366,6 +366,7 @@ fn main() {
             commands::set_ui_language,
             commands::remove_deleted_files,
             commands::set_autostart,
+            commands::autostart_state,
             commands::quit_app,
             commands::free_space,
             commands::data_dir,
@@ -558,6 +559,18 @@ pub fn apply_shell_settings(app: &AppHandle, settings: &Settings) {
         } else if !settings.general.launch_at_startup && on {
             let _ = al.disable();
         }
+        // An upgrade that changes the install folder, or a reinstall as the other kind of install,
+        // leaves the login entry pointing at an exe that is no longer there. Point it at this one.
+        #[cfg(target_os = "windows")]
+        if settings.general.launch_at_startup && on && !startup_points_at_this_exe(app) {
+            if startup_turned_off_in_windows(app) {
+                tracing::info!("login entry points elsewhere, but Windows has it turned off");
+            } else {
+                tracing::info!("login entry points at another copy of MeroDM; rewriting it");
+                let _ = al.disable();
+                let _ = al.enable();
+            }
+        }
         #[cfg(target_os = "linux")]
         if settings.general.launch_at_startup {
             appimage::fix_autostart_entry(&app.package_info().name);
@@ -579,7 +592,30 @@ pub fn apply_shell_settings(app: &AppHandle, settings: &Settings) {
 /// Whether MeroDM's startup entry is turned off in Task Manager or Settings › Apps › Startup.
 /// Windows keeps that choice beside the Run entry; the first byte is odd when it's off.
 #[cfg(windows)]
-fn startup_turned_off_in_windows(app: &AppHandle) -> bool {
+/// Whether the login entry Windows runs starts this installation's `merodm.exe`.
+#[cfg(target_os = "windows")]
+fn startup_points_at_this_exe(app: &AppHandle) -> bool {
+    use winreg::RegKey;
+    use winreg::enums::HKEY_CURRENT_USER;
+    let name = &app.package_info().name;
+    let Ok(key) = RegKey::predef(HKEY_CURRENT_USER)
+        .open_subkey(r"Software\Microsoft\Windows\CurrentVersion\Run")
+    else {
+        return false;
+    };
+    let Ok(value) = key.get_value::<String, _>(name) else {
+        return false;
+    };
+    let Ok(exe) = std::env::current_exe() else {
+        return true;
+    };
+    value
+        .to_lowercase()
+        .contains(&exe.display().to_string().to_lowercase())
+}
+
+#[cfg(target_os = "windows")]
+pub(crate) fn startup_turned_off_in_windows(app: &AppHandle) -> bool {
     use winreg::RegKey;
     use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
     const KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
