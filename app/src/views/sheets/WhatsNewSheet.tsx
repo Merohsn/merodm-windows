@@ -29,6 +29,12 @@ type Change = {
  */
 const CHANGES: Change[] = [
   {
+    since: "1.4.8",
+    icon: "arrow-down",
+    title: tk("A progress window for every download"),
+    body: tk("Each link gets its own small window with the progress, the speed and the time left, and Pause and Cancel on it. Turn it off in Settings › Windows."),
+  },
+  {
     since: "1.4.4",
     icon: "power",
     title: tk("Sleep or shut down at the end"),
@@ -215,7 +221,7 @@ export function WhatsNewSheet() {
         <BrandTile size={52} />
         <div>
           <h2>{t("MeroDM {version} is here", { version })}</h2>
-          <p className="text-secondary">{t("Sleep at the end, TS and MKV as MP4, torrents without a folder and a tidier list.")}</p>
+          <p className="text-secondary">{t("A progress window for every download, like IDM's, on by default.")}</p>
         </div>
       </header>
 

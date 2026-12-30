@@ -13,7 +13,8 @@ describe("What's new after an update", () => {
     expect(bringsNews("1.4.1")).toBe(true);
     expect(bringsNews("1.4.2")).toBe(true);
     expect(bringsNews("1.4.3")).toBe(true);
-    // From 1.4.4 to a release of fixes alone: nothing new to show.
-    expect(bringsNews("1.4.4")).toBe(false);
+    // 1.4.4 is before the progress window of 1.4.8; already on 1.4.8: nothing new to show.
+    expect(bringsNews("1.4.4")).toBe(true);
+    expect(bringsNews("1.4.8")).toBe(false);
   });
 });
