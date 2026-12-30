@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { RateField, Switch } from "../components/Controls";
 import { IconButton } from "../components/IconButton";
 import { useItemDetails } from "../components/useItemDetails";
@@ -23,6 +23,11 @@ export default function DetailsWindow({ id, simple }: { id: string; simple?: boo
   const settings = useApp((s) => s.settings);
   const details = useItemDetails(id, SHOW_EVERY_MS);
   const [pinned, setPinned] = useState(false);
+  // The progress window opens on top (as IDM's dialog does) and the details window does not: the
+  // pin says what this window is doing now, not what it was when the page loaded.
+  useEffect(() => {
+    void win.isAlwaysOnTop().then(setPinned);
+  }, []);
   const [limitDraft, setLimitDraft] = useState<number | null>(null);
   // Like Windows Explorer's copy dialog: "Fewer details" keeps the progress and hides the
   // file map and the connections, and the window shrinks to fit. Each kind of window remembers it.

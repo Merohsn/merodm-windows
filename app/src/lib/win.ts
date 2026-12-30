@@ -33,6 +33,7 @@ export const win = {
   isMaximized: async () => (await (await current())?.isMaximized()) ?? false,
   onResized: async (cb: () => void) => (await current())?.onResized(cb),
   setAlwaysOnTop: async (on: boolean) => (await current())?.setAlwaysOnTop(on),
+  isAlwaysOnTop: async () => (await (await current())?.isAlwaysOnTop()) ?? false,
 };
 
 /** Folder picker (plugin-dialog). Returns null when cancelled or outside Tauri. */

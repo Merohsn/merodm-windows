@@ -182,6 +182,14 @@ impl Core {
             settings.downloads.speed_limiter_enabled = false;
             db.set_setting("settings", &serde_json::to_string(&settings)?)?;
         }
+        // The per-download progress window became the default in 1.4.8. An install from before
+        // it gets it once, so a download is never silently started without its window; whoever
+        // turns it off in Settings afterwards keeps it off.
+        if !settings.general.progress_window_default_on {
+            settings.general.progress_window_default_on = true;
+            settings.general.show_progress_window = true;
+            db.set_setting("settings", &serde_json::to_string(&settings)?)?;
+        }
 
         let mut categories = db.categories()?;
         if categories.is_empty() {
