@@ -45,9 +45,11 @@ fn spec(kind: &str) -> Spec {
         },
         // The auto-opened progress popup: header + connections only, no speed chart/stats —
         // matches IDM's simpler always-on progress dialog, so it's shorter than "details".
+        // On top (like IDM's), so it can be watched while the browser it downloaded from is in
+        // front; the pin in its title bar turns that off for one window.
         "progress" => Spec {
             min_size: Some((640.0, 340.0)),
-            ..s(700.0, 420.0, false, true, "Downloading")
+            ..s(700.0, 420.0, true, true, "Downloading")
         },
         "torrent" => s(680.0, 600.0, true, true, "Add Torrent"),
         "torrentfiles" => s(680.0, 560.0, true, true, "Choose Files"),
@@ -590,6 +592,14 @@ fn create(app: &AppHandle, kind: &str, label: &str, route: &str) -> tauri::Resul
             back_to_own_size(&w, width, height);
         });
     }
+    // One progress window per link, and they all remember the same place (`state_label`): the
+    // second would open exactly on top of the first. Queued after the restore above, so it steps
+    // down from where this one actually landed.
+    if kind == "progress" {
+        let w = window.clone();
+        let handle = app.clone();
+        let _ = app.run_on_main_thread(move || cascade_progress(&handle, &w));
+    }
     #[cfg(windows)]
     if kind != "dropzone" {
         let w = window.clone();
@@ -633,6 +643,47 @@ fn bring_app_forward(app: &AppHandle, kind: &str) {
     }
     #[cfg(not(target_os = "macos"))]
     let _ = (app, kind);
+}
+
+/// How far each progress window is stepped down and right from the one before it, at 100 %.
+const PROGRESS_STEP: f64 = 28.0;
+
+/// Every progress window remembers one place (`state_label` maps `progress-<id>` to `progress`),
+/// so a second download's window would open exactly on top of the first and only the last one
+/// would be seen. Each opens stepped down and right from the windows already open, as IDM's
+/// progress dialogs do, and starts again at the top left of the screen when it would run off it.
+fn cascade_progress(app: &AppHandle, window: &WebviewWindow) {
+    let open = app
+        .webview_windows()
+        .into_keys()
+        .filter(|label| label.as_str().starts_with("progress-") && label.as_str() != window.label())
+        .count();
+    if open == 0 {
+        return;
+    }
+    let (Ok(Some(monitor)), Ok(position), Ok(size)) = (
+        window.current_monitor(),
+        window.outer_position(),
+        window.outer_size(),
+    ) else {
+        return;
+    };
+    let area = monitor.work_area();
+    let step = (PROGRESS_STEP * monitor.scale_factor()).round() as i32;
+    let shift = step * open as i32;
+    let right = area.position.x + area.size.width as i32 - size.width as i32;
+    let bottom = area.position.y + area.size.height as i32 - size.height as i32;
+    let x = if position.x + shift > right {
+        area.position.x + step
+    } else {
+        position.x + shift
+    };
+    let y = if position.y + shift > bottom {
+        area.position.y + step
+    } else {
+        position.y + shift
+    };
+    let _ = window.set_position(PhysicalPosition::new(x, y));
 }
 
 fn place_bottom_right(window: &WebviewWindow, higher: bool) {

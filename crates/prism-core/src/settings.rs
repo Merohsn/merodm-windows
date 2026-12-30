@@ -148,11 +148,16 @@ pub struct General {
     /// With the dialog on: a file from the browser that has a category (not Other) starts at once
     /// into that category's folder, without the dialog (#183).
     pub skip_dialog_for_categorized: bool,
-    /// Show the per-download progress window when a download starts.
+    /// Show the per-download progress window when a download starts: IDM's dialog, one for every
+    /// link. On by default since 1.4.8.
     pub show_progress_window: bool,
     /// Only while the main window is closed or minimized (#108): with the list on screen the
     /// download shows there.
     pub progress_window_in_background_only: bool,
+    /// The progress window became the default in 1.4.8. This records that an install from before
+    /// it has been given that default once (`Core::start`), so turning the window off afterwards
+    /// keeps it off.
+    pub progress_window_default_on: bool,
     pub show_completion_dialog: bool,
     /// Only while the main window is closed or minimized (#224), like the progress window: with
     /// the list on screen the finished download shows there, with a notification.
@@ -200,8 +205,9 @@ impl Default for General {
             hide_tray_icon: false,
             show_capture_dialog: true,
             skip_dialog_for_categorized: false,
-            show_progress_window: false,
+            show_progress_window: true,
             progress_window_in_background_only: false,
+            progress_window_default_on: false,
             show_completion_dialog: true,
             completion_window_in_background_only: false,
             no_completion_window_for_queues: false,

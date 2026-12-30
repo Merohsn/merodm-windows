@@ -1669,7 +1669,6 @@
   "Copy links and paste them into the list: one opens Add URL, several open together.": "انسخ الروابط والصقها في القائمة: رابط واحد يفتح «إضافة عنوان»، وعدة روابط تُفتح معًا.",
   "A sign when MeroDM Send is done": "يخبرك MeroDM Send عند الانتهاء",
   "MeroDM plays a sound when a transfer ends, and shows a notification when its window isn't in front.": "يصدر صوت عند انتهاء النقل، ويظهر إشعار إن لم تكن نافذته في المقدمة.",
-  "Sleep at the end, TS and MKV as MP4, torrents without a folder and a tidier list.": "السكون في النهاية، وملفات TS وMKV بصيغة MP4، وتورنت بلا مجلد، وقائمة أكثر ترتيبًا.",
   "Only the subtitles": "الترجمة فقط",
   "Font": "الخط",
   "The name of a font installed on this computer. Empty = MeroDM's own": "اسم خط مثبَّت على هذا الحاسوب. فارغ = خط MeroDM",
@@ -1705,5 +1704,8 @@
   "This one was added by hand and doesn't update by itself. Load the extension folder again from Browser integration below.": "أُضيفت هذه يدويًا ولا تُحدّث نفسها. حمّل مجلد الإضافة مرة أخرى من «تكامل المتصفح» أدناه.",
   "Add MeroDM to your browser": "أضف MeroDM إلى متصفحك",
   "MeroDM ships the extension in its own folder. Load it once, and downloads from your browser open in MeroDM.": "يشحن MeroDM الإضافة في مجلدها الخاص. حمّلها مرة واحدة، وستُفتح التنزيلات من متصفحك في MeroDM.",
-  "Your browser runs the MeroDM extension.": "متصفحك يشغّل إضافة MeroDM."
+  "Your browser runs the MeroDM extension.": "متصفحك يشغّل إضافة MeroDM.",
+  "A progress window for every download": "نافذة تقدّم لكل تنزيل",
+  "Each link gets its own small window with the progress, the speed and the time left, and Pause and Cancel on it. Turn it off in Settings › Windows.": "يحصل كل رابط على نافذته الصغيرة: التقدّم والسرعة والوقت المتبقي، وأزرار الإيقاف والإلغاء. أوقفها من الإعدادات › النوافذ.",
+  "A progress window for every download, like IDM's, on by default.": "نافذة تقدّم لكل تنزيل، كما في IDM، مفعّلة افتراضيًا."
 }
