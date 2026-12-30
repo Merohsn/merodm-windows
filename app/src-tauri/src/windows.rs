@@ -567,12 +567,24 @@ fn create(app: &AppHandle, kind: &str, label: &str, route: &str) -> tauri::Resul
     if zoom != 1.0 {
         let _ = window.set_zoom(zoom);
     }
-    if TOP_UNTIL_FOCUSED.contains(&kind) {
+    // One handler per window: the dialogs that stop being on top once focused (#143), and the
+    // progress window's minimise to the tray. Tauri has no "minimised" event: a window that
+    // reports itself minimised has just been.
+    let until_focused = TOP_UNTIL_FOCUSED.contains(&kind);
+    let to_tray = kind == "progress";
+    if until_focused || to_tray {
         let w = window.clone();
-        window.on_window_event(move |e| {
-            if let tauri::WindowEvent::Focused(true) = e {
+        let handle = app.clone();
+        window.on_window_event(move |e| match e {
+            tauri::WindowEvent::Focused(true) if until_focused => {
                 let _ = w.set_always_on_top(false);
             }
+            tauri::WindowEvent::Resized(_) if to_tray => {
+                if w.is_minimized().unwrap_or(false) {
+                    minimise_to_tray(&w, &handle);
+                }
+            }
+            _ => {}
         });
     }
     if REMEMBER_POSITION.contains(&kind) {
@@ -717,6 +729,35 @@ pub fn open_progress(app: &AppHandle, id: &str) -> tauri::Result<()> {
 pub fn close_progress(app: &AppHandle, id: &str) {
     if let Some(w) = app.get_webview_window(&format!("progress-{id}")) {
         dispose(&w);
+    }
+}
+
+/// Minimising a progress window puts it in the tray, not in the taskbar: the window goes, the
+/// download keeps running, and the tray's "Progress windows" brings it back (IDM leaves its
+/// dialogs in the taskbar; these do not need to). With the tray icon hidden there is nothing to
+/// bring it back from, so there it minimises as any other window does.
+fn minimise_to_tray(window: &WebviewWindow, app: &AppHandle) {
+    if app.state::<Core>().settings().general.hide_tray_icon {
+        return;
+    }
+    let _ = window.hide();
+}
+
+/// Brings back the progress windows minimised into the tray, from the tray menu. With none of them
+/// there, the main window opens: the menu item is never a dead click.
+pub fn restore_progress(app: &AppHandle) {
+    let mut found = false;
+    for (label, w) in app.webview_windows() {
+        if !label.starts_with("progress-") || w.is_visible().unwrap_or(true) {
+            continue;
+        }
+        found = true;
+        let _ = w.unminimize();
+        let _ = w.show();
+        let _ = w.set_focus();
+    }
+    if !found {
+        show_main(app);
     }
 }
 

@@ -90,6 +90,10 @@ const TEXTS: &[[&str; 2]] = &[
         "منطقة الإفلات",
     ],
     [
+        "Progress windows",
+        "نوافذ التقدّم",
+    ],
+    [
         "Hide tray icon",
         "إخفاء الأيقونة",
     ],

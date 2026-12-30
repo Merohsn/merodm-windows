@@ -145,6 +145,8 @@ pub fn create(app: &AppHandle) -> tauri::Result<TrayIcon> {
     )?;
     let mini = item("mini", "Mini window")?;
     let drop = item("dropzone", "Drop zone")?;
+    // The progress windows minimised into the tray (see `windows::restore_progress`).
+    let progress = item("progress", "Progress windows")?;
     let hide = item("hide_tray", HIDE_LABEL)?;
     let quit = item("quit", "Quit MeroDM")?;
     let sep = || PredefinedMenuItem::separator(app);
@@ -160,6 +162,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<TrayIcon> {
             &sep()?,
             &mini,
             &drop,
+            &progress,
             &sep()?,
             &hide,
             &quit,
@@ -174,6 +177,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<TrayIcon> {
             (resume.clone(), "Resume all"),
             (mini.clone(), "Mini window"),
             (drop.clone(), "Drop zone"),
+            (progress.clone(), "Progress windows"),
             (hide.clone(), HIDE_LABEL),
             (quit.clone(), "Quit MeroDM"),
         ],
@@ -214,6 +218,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<TrayIcon> {
                 "dropzone" => {
                     let _ = crate::windows::toggle_dropzone(&app);
                 }
+                "progress" => crate::windows::restore_progress(&app),
                 "hide_tray" => {
                     let _ = app.state::<Core>().update_settings(&serde_json::json!({
                         "general": { "hideTrayIcon": true }
